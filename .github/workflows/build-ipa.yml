@@ -22,6 +22,7 @@ jobs:
           [ -f manifest.json ] && cp manifest.json WebApp/manifest.json || true
           [ -f sw.js ] && cp sw.js WebApp/sw.js || true
           [ -f icon.svg ] && cp icon.svg WebApp/icon.svg || true
+          [ -f believers-logo.png ] && cp believers-logo.png WebApp/believers-logo.png || true
 
       - name: Generate Xcode Project
         run: xcodegen generate

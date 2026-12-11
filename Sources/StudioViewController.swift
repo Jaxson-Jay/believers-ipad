@@ -1,7 +1,8 @@
 import UIKit
 import WebKit
+import UserNotifications
 
-class StudioViewController: UIViewController, WKUIDelegate, WKNavigationDelegate {
+class StudioViewController: UIViewController, WKUIDelegate, WKNavigationDelegate, WKScriptMessageHandler {
     private var webView: WKWebView!
     private var loadedLocalFallback = false
 
@@ -25,6 +26,9 @@ class StudioViewController: UIViewController, WKUIDelegate, WKNavigationDelegate
             config.defaultWebpagePreferences.preferredContentMode = .recommended
         }
 
+        // Native iPadOS Notification Bridge for Uploads, Downloads & Renders
+        config.userContentController.add(self, name: "believersNotify")
+
         webView = WKWebView(frame: view.bounds, configuration: config)
         webView.translatesAutoresizingMaskIntoConstraints = false
         webView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
@@ -38,7 +42,7 @@ class StudioViewController: UIViewController, WKUIDelegate, WKNavigationDelegate
         webView.allowsBackForwardNavigationGestures = false
         view.addSubview(webView)
 
-        // Pin strictly to full screen edges (bypassing Safe Area insets for true edge-to-edge iPad display)
+        // Pin strictly to full screen edges (unchanged working edge-to-edge fitting)
         NSLayoutConstraint.activate([
             webView.topAnchor.constraint(equalTo: view.topAnchor),
             webView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
@@ -59,6 +63,24 @@ class StudioViewController: UIViewController, WKUIDelegate, WKNavigationDelegate
         webView.frame = view.bounds
     }
 
+    // Receive notification requests from JavaScript (Upload / Download / Render / Save)
+    func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
+        guard message.name == "believersNotify",
+              let dict = message.body as? [String: Any] else { return }
+        let title = (dict["title"] as? String) ?? "Believers Production"
+        let body = (dict["body"] as? String) ?? ""
+        let id = (dict["id"] as? String) ?? UUID().uuidString
+
+        let content = UNMutableNotificationContent()
+        content.title = title
+        content.body = body
+        content.sound = .default
+
+        let trigger = UNTimeIntervalNotificationTrigger(timeInterval: 0.1, repeats: false)
+        let req = UNNotificationRequest(identifier: id, content: content, trigger: trigger)
+        UNUserNotificationCenter.current().add(req, withCompletionHandler: nil)
+    }
+
     private func loadLocalBundle() {
         guard !loadedLocalFallback else { return }
         loadedLocalFallback = true
@@ -67,12 +89,10 @@ class StudioViewController: UIViewController, WKUIDelegate, WKNavigationDelegate
         }
     }
 
-    // Fallback to offline bundle if iPad has no internet
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
         loadLocalBundle()
     }
 
-    // Fallback to offline bundle if GitHub Pages is not enabled yet (HTTP 404/5xx)
     func webView(_ webView: WKWebView, decidePolicyFor navigationResponse: WKNavigationResponse, decisionHandler: @escaping (WKNavigationResponsePolicy) -> Void) {
         if let httpResp = navigationResponse.response as? HTTPURLResponse, httpResp.statusCode >= 400, !loadedLocalFallback {
             decisionHandler(.cancel)
@@ -82,26 +102,24 @@ class StudioViewController: UIViewController, WKUIDelegate, WKNavigationDelegate
         decisionHandler(.allow)
     }
 
-    // Auto-grant Camera & Microphone permissions for Cinema Cam & Chroma Keying
     @available(iOS 15.0, *)
     func webView(_ webView: WKWebView, requestMediaCapturePermissionFor origin: WKSecurityOrigin, initiatedByFrame frame: WKFrameInfo, type: WKMediaCaptureType, decisionHandler: @escaping (WKPermissionDecision) -> Void) {
         decisionHandler(.grant)
     }
 
-    // Auto-grant Gyroscope / Device Motion permissions for Virtual Camera & 3D AR Tracking
     @available(iOS 15.0, *)
     func webView(_ webView: WKWebView, requestDeviceOrientationAndMotionPermissionFor origin: WKSecurityOrigin, initiatedByFrame frame: WKFrameInfo, decisionHandler: @escaping (WKPermissionDecision) -> Void) {
         decisionHandler(.grant)
     }
 
     func webView(_ webView: WKWebView, runJavaScriptAlertPanelWithMessage message: String, initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping () -> Void) {
-        let ac = UIAlertController(title: "Believers", message: message, preferredStyle: .alert)
+        let ac = UIAlertController(title: "Believers Production", message: message, preferredStyle: .alert)
         ac.addAction(UIAlertAction(title: "OK", style: .default) { _ in completionHandler() })
         present(ac, animated: true)
     }
 
     func webView(_ webView: WKWebView, runJavaScriptConfirmPanelWithMessage message: String, initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping (Bool) -> Void) {
-        let ac = UIAlertController(title: "Believers", message: message, preferredStyle: .alert)
+        let ac = UIAlertController(title: "Believers Production", message: message, preferredStyle: .alert)
         ac.addAction(UIAlertAction(title: "Cancel", style: .cancel) { _ in completionHandler(false) })
         ac.addAction(UIAlertAction(title: "OK", style: .default) { _ in completionHandler(true) })
         present(ac, animated: true)

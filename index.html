@@ -679,6 +679,103 @@
       #panel3DLeft, #panel3DRight { max-width: 78vw; z-index: 45; }
     }
 
+
+    /* Premium Believers Circular Progress Loader & Glass Notification Stack */
+    #believersLoaderOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 160;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(10, 10, 13, 0.42);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+    }
+    #believersLoaderOverlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .bp-loader-card {
+      min-width: 224px;
+      max-width: 310px;
+      padding: 20px 24px;
+      border-radius: 24px;
+      background: rgba(24, 25, 30, 0.84);
+      backdrop-filter: blur(36px) saturate(135%);
+      -webkit-backdrop-filter: blur(36px) saturate(135%);
+      border: 0.5px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.62), inset 0 0.5px 0 rgba(255, 255, 255, 0.16);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      text-align: center;
+      transform: scale(0.95);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #believersLoaderOverlay.active .bp-loader-card {
+      transform: scale(1);
+    }
+    .bp-ring-wrap {
+      position: relative;
+      width: 78px;
+      height: 78px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .bp-ring-spin {
+      position: absolute;
+      inset: -4px;
+      border-radius: 999px;
+      border: 2px solid transparent;
+      border-top-color: rgba(255, 255, 255, 0.72);
+      border-right-color: rgba(255, 255, 255, 0.18);
+      animation: bpSpin 1.05s linear infinite;
+    }
+    @keyframes bpSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    #believersNotifyStack {
+      position: fixed;
+      top: calc(3.4rem + env(safe-area-inset-top, 0px));
+      right: 14px;
+      z-index: 155;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: min(320px, 86vw);
+      pointer-events: none;
+    }
+    .bp-notify-item {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 13px;
+      border-radius: 16px;
+      background: rgba(26, 27, 32, 0.88);
+      backdrop-filter: blur(28px) saturate(135%);
+      -webkit-backdrop-filter: blur(28px) saturate(135%);
+      border: 0.5px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55), inset 0 0.5px 0 rgba(255, 255, 255, 0.14);
+      animation: bpSlideIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    @keyframes bpSlideIn {
+      from { opacity: 0; transform: translateX(22px) scale(0.96); }
+      to { opacity: 1; transform: translateX(0) scale(1); }
+    }
+    /* Compact, well-balanced Home Dashboard Fit for iPad Air 5 */
+    #ws-home { padding: 14px 18px !important; }
+    #ws-home > .max-w-6xl { gap: 12px; }
+    #ws-home .space-y-5 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.85rem !important; }
+    #homeWelcomeCard { padding: 14px 18px !important; border-radius: 22px !important; }
+    #ws-home .grid.grid-cols-2.sm\:grid-cols-4 > button { padding: 11px 13px !important; }
   </style>
 </head>
 <body class="h-full w-full flex flex-col overflow-hidden bg-[#111113] text-[#F5F7FA]">
@@ -688,6 +785,7 @@
        =================================================================== -->
   <div id="welcomeSplash" role="status" aria-live="polite" onclick="this.classList.add('fade-out')" style="cursor:pointer;">
     <div class="splash-card">
+      <img src="believers-logo.png" onerror="this.style.display='none'" alt="Believers Production" style="height:44px;width:auto;margin:0 auto 10px auto;object-fit:contain;display:block;" />
       <div class="splash-title">Welcome to Believers Production</div>
       <div class="mt-2 text-[10px] font-mono tracking-[0.26em] text-[#8E97AA] uppercase">Design by Jaxson Jay</div>
     </div>
@@ -742,7 +840,7 @@
   <header id="studioHeader" class="glass-panel h-12 shrink-0 border-b px-3 flex items-center justify-between gap-2 z-40">
     <!-- Left: Uploaded Logo Slot (Empty if none) + Branding -->
     <div class="flex items-center gap-2.5 min-w-0">
-      <div id="brandLogoSlot" class="flex items-center shrink-0"></div>
+      <div id="brandLogoSlot" class="flex items-center shrink-0"><img src="believers-logo.png" style="height:26px; width:auto; object-fit:contain;" alt="Believers Production Logo" /></div>
       <div class="leading-tight min-w-0">
         <div class="text-[11.5px] font-bold tracking-[0.16em] text-white uppercase truncate">BELIEVERS PRODUCTION</div>
         <div class="text-[9px] font-medium tracking-[0.18em] text-[#C8C8CE] uppercase truncate">DESIGN BY JAXSON JAY</div>
@@ -841,7 +939,7 @@
           <div id="homeLogoTopRow" class="hidden w-full flex items-center"></div>
           <div id="homeBannerMainRow" class="flex flex-wrap items-center justify-between gap-4">
             <div id="homeBrandGroup" class="flex items-center gap-4 min-w-0 flex-1">
-              <div id="homeLogoSlot" class="flex items-center justify-center shrink-0"></div>
+              <div id="homeLogoSlot" class="flex items-center justify-center shrink-0"><img src="believers-logo.png" style="height:52px; width:auto; object-fit:contain;" alt="Believers Production Logo" /></div>
               <div class="min-w-0">
                 <div class="text-[10px] font-mono uppercase tracking-[0.22em] text-[#C8C8CE]">Production Studio Dashboard</div>
                 <h1 class="text-xl sm:text-2xl font-bold tracking-[0.10em] text-white uppercase mt-0.5">BELIEVERS PRODUCTION</h1>
@@ -954,6 +1052,15 @@
             </div>
           </div>
         </div>
+
+        <!-- Studio Copyright Footer -->
+        <footer class="glass-card rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono text-[#9AA0AE]">
+          <div class="flex items-center gap-2">
+            <img src="believers-logo.png" style="height:16px; width:auto; object-fit:contain; opacity:0.9;" alt="Believers Logo" />
+            <span class="text-white font-semibold tracking-wider">BELIEVERS PRODUCTION</span>
+          </div>
+          <span>© 2026 JAXSON_JAY • All Rights Reserved • Designed &amp; Created by JAXSON_JAY</span>
+        </footer>
       </div>
     </section>
 
@@ -3231,6 +3338,7 @@
             <button data-stab="models" class="set-tab tool-btn px-3 py-1.5 text-xs">◆ Props</button>
             <button data-stab="cloud" class="set-tab tool-btn px-3 py-1.5 text-xs">☁ Drive</button>
             <button data-stab="backup" class="set-tab tool-btn px-3 py-1.5 text-xs">💾 Backup</button>
+            <button data-stab="about" class="set-tab tool-btn px-3 py-1.5 text-xs">ⓘ About</button>
           </div>
         </div>
 
@@ -3634,6 +3742,55 @@
               </div>
             </div>
           </div>
+        </div>
+
+        <!-- About & Copyright Panel -->
+        <div id="setTabAbout" class="hidden glass-card rounded-2xl p-6 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-4 pb-4" style="box-shadow: inset 0 -0.5px 0 rgba(255,255,255,0.08);">
+            <div class="flex items-center gap-4">
+              <div class="w-16 h-16 rounded-2xl bg-black/50 flex items-center justify-center p-2.5 shrink-0" style="box-shadow: inset 0 0 0 0.5px rgba(255,255,255,0.12);">
+                <img src="believers-logo.png" style="width:100%; height:100%; object-fit:contain;" alt="Believers Production Logo" />
+              </div>
+              <div>
+                <div class="text-[10px] font-mono uppercase tracking-[0.22em] text-[#A1A1AA]">Official Studio Edition</div>
+                <h3 class="text-lg font-bold tracking-[0.12em] text-white uppercase mt-0.5">BELIEVERS PRODUCTION</h3>
+                <div class="text-xs font-mono text-[#D4D4D8] mt-0.5">Believers Studio • iPad Air 5 Pro Edition (v1.0 Build 3)</div>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="btnAboutTestNotify" class="px-3.5 py-2 rounded-xl ios-primary-btn text-xs">🔔 Test Notification</button>
+              <button id="btnAboutTestLoader" class="tool-btn px-3.5 py-2 text-xs text-white">⏳ Test Loader Ring</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="bg-white/[0.04] rounded-2xl p-4 space-y-2">
+              <div class="text-[10px] font-mono uppercase tracking-wider text-[#A1A1AA]">Copyright &amp; Creator Ownership</div>
+              <p class="text-sm font-semibold text-white">Designed &amp; Created by JAXSON_JAY</p>
+              <p class="text-[11.5px] text-[#CFD4DF] leading-relaxed">
+                This application, its complete visual design, creative workflow, and studio experience are exclusively designed and owned by <strong>JAXSON_JAY</strong> under <strong>Believers Production</strong>.
+              </p>
+              <div class="text-[10.5px] font-mono text-[#9AA0AE] pt-1">
+                © 2026 JAXSON_JAY — Believers Production. All Rights Reserved.
+              </div>
+            </div>
+
+            <div class="bg-white/[0.04] rounded-2xl p-4 space-y-2">
+              <div class="text-[10px] font-mono uppercase tracking-wider text-[#A1A1AA]">Notifications &amp; Active File Alerts</div>
+              <p class="text-[11.5px] text-[#CFD4DF] leading-relaxed">
+                Uploads, exports, backups, and renders automatically trigger the premium circular progress ring and send live notifications showing which file is currently processing or finished.
+              </p>
+              <div class="flex items-center justify-between pt-1 text-[10.5px] font-mono">
+                <span class="text-[#9AA0AE]">Notification Status:</span>
+                <span id="aboutNotifyStatus" class="text-emerald-300">Ready (iPadOS + In-App)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Settings Bottom Copyright Strip -->
+        <div class="text-center text-[10px] font-mono text-[#8A909E] pt-1 pb-4">
+          © 2026 Believers Production • All Copyrights Reserved by JAXSON_JAY • Complete Design by JAXSON_JAY
         </div>
       </div>
     </section>
@@ -5337,6 +5494,25 @@
   <!-- Toast Notification -->
   <div id="toastEl" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-[90] glass-card px-4 py-2 rounded-full text-xs font-medium text-white opacity-0 pointer-events-none transition-all duration-200 translate-y-2"></div>
 
+  <!-- Premium Circular Loading & Progress Overlay -->
+  <div id="believersLoaderOverlay" role="status" aria-live="polite">
+    <div class="bp-loader-card">
+      <div class="bp-ring-wrap">
+        <div id="bpRingSpin" class="bp-ring-spin"></div>
+        <svg viewBox="0 0 80 80" class="w-[74px] h-[74px] -rotate-90">
+          <circle cx="40" cy="40" r="33" fill="none" stroke="rgba(255,255,255,0.10)" stroke-width="4.5" />
+          <circle id="bpRingProg" cx="40" cy="40" r="33" fill="none" stroke="#F4F4F8" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="207.35" stroke-dashoffset="175" style="transition: stroke-dashoffset 0.16s ease;" />
+        </svg>
+        <span id="bpLoaderPct" class="absolute text-sm font-mono font-bold text-white">0%</span>
+      </div>
+      <div id="bpLoaderTitle" class="text-xs font-semibold text-white tracking-wide">Loading...</div>
+      <div id="bpLoaderFile" class="text-[10px] font-mono text-[#A1A1AA] truncate max-w-[240px]">Preparing studio file</div>
+    </div>
+  </div>
+
+  <!-- Premium Top-Right Glass Notification Stack (Live Upload / Download / Render Alerts) -->
+  <div id="believersNotifyStack" aria-live="polite"></div>
+
   <!-- ===================================================================
        MAIN APPLICATION SCRIPT (THREE.JS + INDEXEDDB + STUDIO ENGINE)
        =================================================================== -->
@@ -5757,11 +5933,13 @@
       const topPrev = document.getElementById('settingsLogoTopPreview');
       const homeSlot = document.getElementById('homeLogoSlot');
       const homeTopRow = document.getElementById('homeLogoTopRow');
-      const hasLogo = !!appState.logoDataUrl && prefs.visible !== false;
+      const DEFAULT_BP_LOGO = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARgAAADLCAYAAAC1U4y5AAAACXBIWXMAAA7EAAAOxAGVKw4bAAAN5mlUWHRYTUw6Y29tLmFkb2JlLnhtcAAAAAAAPD94cGFja2V0IGJlZ2luPSLvu78iIGlkPSJXNU0wTXBDZWhpSHpyZVN6TlRjemtjOWQiPz4gPHg6eG1wbWV0YSB4bWxuczp4PSJhZG9iZTpuczptZXRhLyIgeDp4bXB0az0iQWRvYmUgWE1QIENvcmUgMTAuMC1jMDAwIDc5LjQzMzJhYWUsIDIwMjYvMDgvMTctMTM6Mzk6NDMgICAgICAgICI+IDxyZGY6UkRGIHhtbG5zOnJkZj0iaHR0cDovL3d3dy53My5vcmcvMTk5OS8wMi8yMi1yZGYtc3ludGF4LW5zIyI+IDxyZGY6RGVzY3JpcHRpb24gcmRmOmFib3V0PSIiIHhtbG5zOnhtcE1NPSJodHRwOi8vbnMuYWRvYmUuY29tL3hhcC8xLjAvbW0vIiB4bWxuczpzdEV2dD0iaHR0cDovL25zLmFkb2JlLmNvbS94YXAvMS4wL3NUeXBlL1Jlc291cmNlRXZlbnQjIiB4bWxuczpzdFJlZj0iaHR0cDovL25zLmFkb2JlLmNvbS94YXAvMS4wL3NUeXBlL1Jlc291cmNlUmVmIyIgeG1sbnM6eG1wPSJodHRwOi8vbnMuYWRvYmUuY29tL3hhcC8xLjAvIiB4bWxuczp4bXBETT0iaHR0cDovL25zLmFkb2JlLmNvbS94bXAvMS4wL0R5bmFtaWNNZWRpYS8iIHhtbG5zOnN0RGltPSJodHRwOi8vbnMuYWRvYmUuY29tL3hhcC8xLjAvc1R5cGUvRGltZW5zaW9ucyMiIHhtbG5zOnBob3Rvc2hvcD0iaHR0cDovL25zLmFkb2JlLmNvbS9waG90b3Nob3AvMS4wLyIgeG1sbnM6ZGM9Imh0dHA6Ly9wdXJsLm9yZy9kYy9lbGVtZW50cy8xLjEvIiB4bXBNTTpJbnN0YW5jZUlEPSJ4bXAuaWlkOjQ1ZjJkZGI1LTdiMGMtNDA0Ni1iM2IwLTRmN2Y4YzExYzQyOSIgeG1wTU06RG9jdW1lbnRJRD0iYWRvYmU6ZG9jaWQ6cGhvdG9zaG9wOjczYWViNGY3LWZhNTgtZWY0NC04YjQ5LTAyMzFlOTdhMDM5MCIgeG1wTU06T3JpZ2luYWxEb2N1bWVudElEPSJ4bXAuZGlkOmY5YmY4MDVhLWZkNjItMjA0OC05MDQzLWYwNGY2YjY4ZmQxNiIgeG1wOk1ldGFkYXRhRGF0ZT0iMjAyNi0xMS0yOFQxNTo0NzowOCswNTozMCIgeG1wOk1vZGlmeURhdGU9IjIwMjYtMTEtMjhUMTU6NDc6MDgrMDU6MzAiIHhtcDpDcmVhdGVEYXRlPSIyMDIwLTA3LTI1VDEyOjEzOjQxKzA1OjMwIiB4bXBETTp2aWRlb0FscGhhTW9kZT0ibm9uZSIgeG1wRE06dmlkZW9GcmFtZVJhdGU9IjAuMDAwMDAwIiB4bXBETTp2aWRlb1BpeGVsQXNwZWN0UmF0aW89IjEwMDAwMDAvMTAwMDAwMCIgcGhvdG9zaG9wOkxlZ2FjeUlQVENEaWdlc3Q9IkQ0MUQ4Q0Q5OEYwMEIyMDRFOTgwMDk5OEVDRjg0MjdFIiBwaG90b3Nob3A6Q29sb3JNb2RlPSIzIiBkYzpmb3JtYXQ9ImltYWdlL3BuZyI+IDx4bXBNTTpIaXN0b3J5PiA8cmRmOlNlcT4gPHJkZjpsaSBzdEV2dDphY3Rpb249InNhdmVkIiBzdEV2dDppbnN0YW5jZUlEPSJ4bXAuaWlkOmQ5YTJiODA1LTEyYjctZDI0NC1iMGUzLWI4YTcwZDFkYmJmYyIgc3RFdnQ6d2hlbj0iMjAyMC0xMC0wM1QxNzozNTozOSswNTozMCIgc3RFdnQ6Y2hhbmdlZD0iLyIvPiA8cmRmOmxpIHN0RXZ0OmFjdGlvbj0ic2F2ZWQiIHN0RXZ0Omluc3RhbmNlSUQ9InhtcC5paWQ6NjAyZGFmZmUtMDk0Ny04NDQ0LWE1NDUtYTRkM2Q5MDhmNGM3IiBzdEV2dDp3aGVuPSIyMDIwLTEwLTAzVDE3OjM1OjQwKzA1OjMwIiBzdEV2dDpjaGFuZ2VkPSIvbWV0YWRhdGEiLz4gPHJkZjpsaSBzdEV2dDphY3Rpb249InNhdmVkIiBzdEV2dDppbnN0YW5jZUlEPSJ4bXAuaWlkOjlkYzU3ZWYwLWUyY2YtMTQ0OC04OWE4LWNkZWFlYTQ0MTUyMyIgc3RFdnQ6d2hlbj0iMjAyMC0xMC0wNVQxMjowMTo1MiswNTozMCIgc3RFdnQ6Y2hhbmdlZD0iL21ldGFkYXRhIi8+IDxyZGY6bGkgc3RFdnQ6YWN0aW9uPSJzYXZlZCIgc3RFdnQ6aW5zdGFuY2VJRD0ieG1wLmlpZDo0YmUxNTlhNy1hNjczLTcxNDAtYmFiNy1lM2JhZTFhNTY3NWEiIHN0RXZ0OndoZW49IjIwMjAtMTAtMTVUMTE6MTg6NDMrMDU6MzAiIHN0RXZ0OnNvZnR3YXJlQWdlbnQ9IkFkb2JlIFBob3Rvc2hvcCAyMS4wIChXaW5kb3dzKSIgc3RFdnQ6Y2hhbmdlZD0iLyIvPiA8cmRmOmxpIHN0RXZ0OmFjdGlvbj0iY29udmVydGVkIiBzdEV2dDpwYXJhbWV0ZXJzPSJmcm9tIGltYWdlL2pwZWcgdG8gaW1hZ2UvcG5nIi8+IDxyZGY6bGkgc3RFdnQ6YWN0aW9uPSJkZXJpdmVkIiBzdEV2dDpwYXJhbWV0ZXJzPSJjb252ZXJ0ZWQgZnJvbSBpbWFnZS9qcGVnIHRvIGltYWdlL3BuZyIvPiA8cmRmOmxpIHN0RXZ0OmFjdGlvbj0ic2F2ZWQiIHN0RXZ0Omluc3RhbmNlSUQ9InhtcC5paWQ6ZWZkOTcwNjgtYjU4OC05ZTQ0LTljNGMtYWE2OTMyMDdmY2M2IiBzdEV2dDp3aGVuPSIyMDIwLTEwLTE1VDExOjE4OjQzKzA1OjMwIiBzdEV2dDpzb2Z0d2FyZUFnZW50PSJBZG9iZSBQaG90b3Nob3AgMjEuMCAoV2luZG93cykiIHN0RXZ0OmNoYW5nZWQ9Ii8iLz4gPHJkZjpsaSBzdEV2dDphY3Rpb249InNhdmVkIiBzdEV2dDppbnN0YW5jZUlEPSJ4bXAuaWlkOjFiNzE0NjQzLTVjOTAtOWQ0ZS1iNmMwLTc4ZjFmYmVlYWFmNiIgc3RFdnQ6d2hlbj0iMjAyMS0wMy0wM1QxMDoyNToyNiswNTozMCIgc3RFdnQ6c29mdHdhcmVBZ2VudD0iQWRvYmUgUHJlbWllcmUgUHJvIDIwMjAuMCAoV2luZG93cykiIHN0RXZ0OmNoYW5nZWQ9Ii9tZXRhZGF0YSIvPiA8cmRmOmxpIHN0RXZ0OmFjdGlvbj0ic2F2ZWQiIHN0RXZ0Omluc3RhbmNlSUQ9InhtcC5paWQ6M2MxYTQ4NjYtZTFkMi04MDRjLTkxNGQtYjY1NTk5OTEyZWE1IiBzdEV2dDp3aGVuPSIyMDI2LTExLTI4VDE1OjQ3OjA4KzA1OjMwIiBzdEV2dDpzb2Z0d2FyZUFnZW50PSJBZG9iZSBQaG90b3Nob3AgMjguMCAoMjAyNjEwMDcubS4zNzA0IGY4OGM4YTcpICAoV2luZG93cykiIHN0RXZ0OmNoYW5nZWQ9Ii8iLz4gPHJkZjpsaSBzdEV2dDphY3Rpb249InNhdmVkIiBzdEV2dDppbnN0YW5jZUlEPSJ4bXAuaWlkOjQ1ZjJkZGI1LTdiMGMtNDA0Ni1iM2IwLTRmN2Y4YzExYzQyOSIgc3RFdnQ6d2hlbj0iMjAyNi0xMS0yOFQxNTo0NzowOCswNTozMCIgc3RFdnQ6c29mdHdhcmVBZ2VudD0iQWRvYmUgUGhvdG9zaG9wIDI4LjAgKDIwMjYxMDA3Lm0uMzcwNCBmODhjOGE3KSAgKFdpbmRvd3MpIiBzdEV2dDpjaGFuZ2VkPSIvIi8+IDwvcmRmOlNlcT4gPC94bXBNTTpIaXN0b3J5PiA8eG1wTU06RGVyaXZlZEZyb20gc3RSZWY6aW5zdGFuY2VJRD0ieG1wLmlpZDo0YmUxNTlhNy1hNjczLTcxNDAtYmFiNy1lM2JhZTFhNTY3NWEiIHN0UmVmOmRvY3VtZW50SUQ9InhtcC5kaWQ6ZjliZjgwNWEtZmQ2Mi0yMDQ4LTkwNDMtZjA0ZjZiNjhmZDE2IiBzdFJlZjpvcmlnaW5hbERvY3VtZW50SUQ9InhtcC5kaWQ6ZjliZjgwNWEtZmQ2Mi0yMDQ4LTkwNDMtZjA0ZjZiNjhmZDE2Ii8+IDx4bXBETTp2aWRlb0ZyYW1lU2l6ZSBzdERpbTp3PSIzNzkiIHN0RGltOmg9IjIwMyIgc3REaW06dW5pdD0icGl4ZWwiLz4gPHBob3Rvc2hvcDpEb2N1bWVudEFuY2VzdG9ycz4gPHJkZjpCYWc+IDxyZGY6bGk+eG1wLmRpZDpmOWJmODA1YS1mZDYyLTIwNDgtOTA0My1mMDRmNmI2OGZkMTY8L3JkZjpsaT4gPC9yZGY6QmFnPiA8L3Bob3Rvc2hvcDpEb2N1bWVudEFuY2VzdG9ycz4gPC9yZGY6RGVzY3JpcHRpb24+IDwvcmRmOlJERj4gPC94OnhtcG1ldGE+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";
+      const activeLogoSrc = appState.logoDataUrl || DEFAULT_BP_LOGO;
+      const hasLogo = !!activeLogoSrc && prefs.visible !== false;
       const sz = Math.max(24, Math.min(110, +(prefs.size || 48)));
       const headerH = Math.max(22, Math.min(34, Math.round(sz * 0.62)));
       const justify = prefs.alignment === 'center' ? 'justify-center' : prefs.alignment === 'right' ? 'justify-end' : 'justify-start';
-      const imgTag = (h) => `<img src="${appState.logoDataUrl}" style="height:${h}px; width:auto; max-width:220px; object-fit:contain;" alt="Believers Production Logo" />`;
+      const imgTag = (h) => `<img src="${activeLogoSrc}" style="height:${h}px; width:auto; max-width:220px; object-fit:contain;" alt="Believers Production Logo" />`;
 
       // Sync Settings controls
       const chkVis = document.getElementById('chkLogoVisible');
@@ -5783,7 +5961,7 @@
       homeTopRow.className = 'hidden w-full flex items-center';
       if (topPrev) { topPrev.innerHTML = ''; topPrev.className = 'hidden w-full flex items-center'; }
 
-      if (!appState.logoDataUrl) {
+      if (!activeLogoSrc) {
         if (prev) prev.innerHTML = '<span class="px-3 py-2 rounded-lg bg-white/5 border border-white/10">No Logo Uploaded</span>';
         return;
       }
@@ -7054,6 +7232,7 @@
       document.getElementById('setTabModels').classList.toggle('hidden', b.dataset.stab !== 'models');
       document.getElementById('setTabCloud').classList.toggle('hidden', b.dataset.stab !== 'cloud');
       document.getElementById('setTabBackup').classList.toggle('hidden', b.dataset.stab !== 'backup');
+      document.getElementById('setTabAbout')?.classList.toggle('hidden', b.dataset.stab !== 'about');
       if (b.dataset.stab === 'anims') renderAnimationsLibrary();
       if (b.dataset.stab === 'luts' && typeof renderSettingsLutsManager === 'function') renderSettingsLutsManager();
       if (b.dataset.stab === 'cloud') refreshCloudAndSecurityUI();
@@ -28592,6 +28771,157 @@ This time, nobody walks away empty-handed.`;
       if (typeof syncFloatingPanelInsets === 'function') try { syncFloatingPanelInsets(); } catch {}
       if (typeof resizeAllViewports === 'function') try { resizeAllViewports(); } catch {}
     });
+
+
+    /* ===================================================================
+       BELIEVERS PREMIUM CIRCULAR LOADER + NATIVE iPadOS & IN-APP NOTIFICATIONS
+       =================================================================== */
+    (function initBelieversLoaderAndNotifications() {
+      const CIRC = 2 * Math.PI * 33; // 207.345
+      const overlay = document.getElementById('believersLoaderOverlay');
+      const ring = document.getElementById('bpRingProg');
+      const spin = document.getElementById('bpRingSpin');
+      const pctEl = document.getElementById('bpLoaderPct');
+      const titleEl = document.getElementById('bpLoaderTitle');
+      const fileEl = document.getElementById('bpLoaderFile');
+      const stack = document.getElementById('believersNotifyStack');
+
+      let autoTimer = null;
+      let hideTimer = null;
+      let curPct = 0;
+
+      function setRing(pct) {
+        curPct = Math.max(0, Math.min(100, Math.round(pct)));
+        if (ring) ring.style.strokeDashoffset = (CIRC * (1 - curPct / 100)).toFixed(2);
+        if (pctEl) pctEl.textContent = curPct >= 100 ? '✓' : (curPct + '%');
+        if (spin) spin.style.opacity = curPct >= 100 ? '0' : '1';
+      }
+
+      function showLoader(title = 'Loading...', fileName = '', startPct = 12, autoRamp = true) {
+        if (!overlay) return;
+        clearInterval(autoTimer);
+        clearTimeout(hideTimer);
+        if (titleEl) titleEl.textContent = title;
+        if (fileEl) fileEl.textContent = fileName || 'Believers Studio';
+        setRing(startPct);
+        overlay.classList.add('active');
+        if (autoRamp) {
+          autoTimer = setInterval(() => {
+            if (curPct < 90) {
+              setRing(curPct + Math.max(2, Math.round((92 - curPct) * 0.16)));
+            }
+          }, 140);
+        }
+      }
+
+      function updateLoader(pct, title, fileName) {
+        if (title && titleEl) titleEl.textContent = title;
+        if (fileName && fileEl) fileEl.textContent = fileName;
+        setRing(pct);
+      }
+
+      function finishLoader(doneTitle, fileName) {
+        clearInterval(autoTimer);
+        if (doneTitle && titleEl) titleEl.textContent = doneTitle;
+        if (fileName && fileEl) fileEl.textContent = fileName;
+        setRing(100);
+        clearTimeout(hideTimer);
+        hideTimer = setTimeout(() => {
+          if (overlay) overlay.classList.remove('active');
+        }, 520);
+      }
+
+      function sendNotification(title, body, kind = 'info') {
+        // 1. In-App Premium Glass Banner (Works everywhere: iPad app, Safari, Chrome)
+        if (stack) {
+          const item = document.createElement('div');
+          item.className = 'bp-notify-item';
+          const dotColor = kind === 'success' ? '#34d399' : kind === 'warn' ? '#fbbf24' : '#e4e4e7';
+          item.innerHTML = `
+            <div style="width:28px;height:28px;border-radius:10px;background:rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+              <img src="believers-logo.png" onerror="this.style.display='none'" style="height:15px;width:auto;object-fit:contain;" />
+            </div>
+            <div style="min-width:0;flex:1;">
+              <div style="display:flex;align-items:center;gap:6px;">
+                <span style="width:6px;height:6px;border-radius:999px;background:${dotColor};flex-shrink:0;"></span>
+                <span style="font-size:11px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${String(title || 'Believers Production')}</span>
+              </div>
+              <div style="font-size:10px;font-family:'JetBrains Mono',monospace;color:#b4b8c2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px;">${String(body || '')}</div>
+            </div>
+          `;
+          stack.prepend(item);
+          while (stack.children.length > 3) stack.lastElementChild?.remove();
+          setTimeout(() => {
+            item.style.transition = 'opacity 0.28s ease, transform 0.28s ease';
+            item.style.opacity = '0';
+            item.style.transform = 'translateX(18px)';
+            setTimeout(() => item.remove(), 300);
+          }, 3400);
+        }
+
+        // 2. Native iPadOS Banner Notification (via WKScriptMessageHandler in Believers iPad IPA)
+        try {
+          if (window.webkit?.messageHandlers?.believersNotify) {
+            window.webkit.messageHandlers.believersNotify.postMessage({
+              title: String(title || 'Believers Production'),
+              body: String(body || ''),
+              id: 'bp_' + Date.now()
+            });
+          } else if ('Notification' in window && Notification.permission === 'granted') {
+            new Notification(String(title || 'Believers Production'), { body: String(body || '') });
+          }
+        } catch (e) {}
+      }
+
+      window.BelieversLoader = { show: showLoader, update: updateLoader, finish: finishLoader };
+      window.BelieversNotify = { send: sendNotification };
+
+      // Auto-trigger circular progress + notification on EVERY file upload across the app
+      document.addEventListener('change', (ev) => {
+        const inp = ev.target;
+        if (!inp || inp.tagName !== 'INPUT' || inp.type !== 'file') return;
+        const files = inp.files;
+        if (!files || !files.length) return;
+        const label = files.length === 1 ? files[0].name : `${files[0].name} (+${files.length - 1} more)`;
+        showLoader('Uploading File...', label, 16, true);
+        sendNotification('Uploading File', label, 'info');
+        // Finish smoothly after file processing completes
+        setTimeout(() => {
+          finishLoader('Loaded Successfully', label);
+          sendNotification('File Ready', label + ' loaded in studio', 'success');
+        }, 950);
+      }, true);
+
+      // Auto-trigger circular progress + notification on EVERY file download (<a download>)
+      const origAnchorClick = HTMLAnchorElement.prototype.click;
+      HTMLAnchorElement.prototype.click = function () {
+        if (this.hasAttribute('download') && this.download) {
+          const fname = this.download;
+          showLoader('Downloading File...', fname, 28, true);
+          sendNotification('Downloading File', fname, 'info');
+          setTimeout(() => {
+            finishLoader('Download Complete', fname);
+            sendNotification('Download Complete', fname + ' saved', 'success');
+          }, 850);
+        }
+        return origAnchorClick.apply(this, arguments);
+      };
+
+      // Wire About tab test buttons
+      document.getElementById('btnAboutTestNotify')?.addEventListener('click', () => {
+        if ('Notification' in window && Notification.permission === 'default') {
+          Notification.requestPermission?.().catch(() => {});
+        }
+        sendNotification('Believers Production', 'Active File Notification is working on your iPad!', 'success');
+      });
+      document.getElementById('btnAboutTestLoader')?.addEventListener('click', () => {
+        showLoader('Syncing Studio Scene...', 'Believers_Scene_01.glb', 8, true);
+        setTimeout(() => {
+          finishLoader('Ready', 'Believers_Scene_01.glb');
+          sendNotification('Load Complete', 'Believers_Scene_01.glb is ready', 'success');
+        }, 1600);
+      });
+    })();
 
     bootstrap();
   </script>

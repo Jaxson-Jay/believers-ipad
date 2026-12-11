@@ -1,5 +1,5 @@
-const CACHE_NAME = 'believers-studio-v1';
-const CORE_ASSETS = ['./', './index.html', './manifest.json', './icon.svg'];
+const CACHE_NAME = 'believers-studio-v3';
+const CORE_ASSETS = ['./', './index.html', './manifest.json', './icon.svg', './believers-logo.png'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

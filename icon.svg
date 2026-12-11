@@ -1,21 +1,21 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <defs>
-    <radialGradient id="bg" cx="50%" cy="40%" r="65%">
-      <stop offset="0%" stop-color="#2e271e"/>
-      <stop offset="100%" stop-color="#0e0e11"/>
+    <radialGradient id="bg" cx="50%" cy="36%" r="68%">
+      <stop offset="0%" stop-color="#26272d"/>
+      <stop offset="100%" stop-color="#0f0f12"/>
     </radialGradient>
   </defs>
   <rect width="512" height="512" rx="96" fill="url(#bg)"/>
-  <g stroke="#d4af6e" stroke-width="5" fill="none" stroke-linecap="round">
-    <path d="M54 94 V54 H94"/>
-    <path d="M418 54 H458 V94"/>
-    <path d="M54 418 V458 H94"/>
-    <path d="M418 458 H458 V418"/>
-  </g>
-  <circle cx="256" cy="198" r="92" fill="none" stroke="#e8eaf0" stroke-width="6"/>
-  <circle cx="256" cy="198" r="76" fill="none" stroke="#d4af6e" stroke-width="2.5"/>
-  <polygon points="235,164 235,232 293,198" fill="#f4f4f8"/>
-  <text x="256" y="378" text-anchor="middle" fill="#f6f6f9" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', Inter, sans-serif" font-size="60" font-weight="700" letter-spacing="5">BELIEVERS</text>
-  <line x1="200" y1="398" x2="312" y2="398" stroke="#d4af6e" stroke-width="2"/>
-  <text x="256" y="428" text-anchor="middle" fill="#b9bcc6" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="20" letter-spacing="8">STUDIO</text>
+  <!-- Minimal Cinema Camera -->
+  <circle cx="190" cy="126" r="34.5" fill="#f5f6fa"/>
+  <circle cx="190" cy="126" r="12" fill="#16171c"/>
+  <circle cx="267.5" cy="126" r="34.5" fill="#f5f6fa"/>
+  <circle cx="267.5" cy="126" r="12" fill="#16171c"/>
+  <rect x="154" y="162" width="155" height="101" rx="18" fill="#f5f6fa"/>
+  <rect x="181" y="187" width="71" height="52" rx="9" fill="#16171c"/>
+  <circle cx="217" cy="213" r="15.5" fill="none" stroke="#f5f6fa" stroke-width="4.5"/>
+  <polygon points="312,194 366,169 371,171 371,255 366,257 312,232" fill="#f5f6fa"/>
+  <!-- BELIEVERS PRODUCTION -->
+  <text x="256" y="365" text-anchor="middle" fill="#f5f6fa" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', Inter, sans-serif" font-size="60" font-weight="700" letter-spacing="4">BELIEVERS</text>
+  <text x="256" y="416" text-anchor="middle" fill="#b6bac4" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="22" font-weight="500" letter-spacing="7">PRODUCTION</text>
 </svg>
