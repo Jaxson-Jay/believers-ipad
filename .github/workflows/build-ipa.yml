@@ -1,0 +1,51 @@
+name: Build Believers iPad IPA
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build-ipa:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Prepare WebApp bundle
+        run: |
+          mkdir -p WebApp
+          cp index.html WebApp/index.html
+          [ -f manifest.json ] && cp manifest.json WebApp/manifest.json || true
+          [ -f sw.js ] && cp sw.js WebApp/sw.js || true
+          [ -f icon.svg ] && cp icon.svg WebApp/icon.svg || true
+
+      - name: Generate Xcode Project
+        run: xcodegen generate
+
+      - name: Build Unsigned iPadOS App
+        run: |
+          xcodebuild -project BelieversStudio.xcodeproj \
+            -scheme BelieversStudio \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            clean build
+
+      - name: Package BelieversStudio.ipa
+        run: |
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/BelieversStudio.app Payload/
+          zip -r BelieversStudio_iPad.ipa Payload
+
+      - name: Upload BelieversStudio_iPad.ipa
+        uses: actions/upload-artifact@v4
+        with:
+          name: BelieversStudio_iPad_IPA
+          path: BelieversStudio_iPad.ipa

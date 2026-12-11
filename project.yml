@@ -1,0 +1,26 @@
+name: BelieversStudio
+options:
+  bundleIdPrefix: com.jaxsonjay
+  deploymentTarget:
+    iOS: "15.0"
+targets:
+  BelieversStudio:
+    type: application
+    platform: iOS
+    sources:
+      - path: Sources
+      - path: Assets.xcassets
+      - path: WebApp
+        type: folder
+    info:
+      path: Info.plist
+    settings:
+      base:
+        SWIFT_VERSION: "5.0"
+        PRODUCT_BUNDLE_IDENTIFIER: com.jaxsonjay.believersipad
+        TARGETED_DEVICE_FAMILY: "1,2"
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        CODE_SIGNING_ALLOWED: "NO"
+        CODE_SIGNING_REQUIRED: "NO"
+        CODE_SIGN_IDENTITY: ""
