@@ -14,12 +14,49 @@ targets:
         type: folder
     info:
       path: Info.plist
+      properties:
+        CFBundleDisplayName: Believers
+        CFBundleShortVersionString: "1.0"
+        CFBundleVersion: "2"
+        LSRequiresIPhoneOS: true
+        UIDeviceFamily:
+          - 1
+          - 2
+        UILaunchStoryboardName: LaunchScreen
+        UILaunchScreen: {}
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+          UISceneConfigurations:
+            UIWindowSceneSessionRoleApplication:
+              - UISceneConfigurationName: Default Configuration
+                UISceneDelegateClassName: $(PRODUCT_MODULE_NAME).SceneDelegate
+        NSCameraUsageDescription: Believers Studio uses the iPad Camera for Cinema Cam Live Monitor, Chroma Keying, and 3D AR Tracking.
+        NSMicrophoneUsageDescription: Believers Studio uses the microphone for video recording.
+        NSPhotoLibraryUsageDescription: Believers Studio accesses photos to import references and export rendered stills and videos.
+        NSPhotoLibraryAddUsageDescription: Believers Studio saves rendered videos and 4K stills to your Photo Library.
+        NSMotionUsageDescription: Believers Studio uses iPad Gyroscope for Virtual Camera and 3D AR Tracking.
+        NSFaceIDUsageDescription: Believers Studio uses Face ID / Touch ID to unlock your projects.
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
+        UIRequiresFullScreen: false
+        UIStatusBarHidden: true
+        UIViewControllerBasedStatusBarAppearance: false
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+          - UIInterfaceOrientationPortrait
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
     settings:
       base:
         SWIFT_VERSION: "5.0"
         PRODUCT_BUNDLE_IDENTIFIER: com.jaxsonjay.believersipad
         TARGETED_DEVICE_FAMILY: "1,2"
-        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        GENERATE_INFOPLIST_FILE: "NO"
+        INFOPLIST_FILE: Info.plist
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         CODE_SIGNING_ALLOWED: "NO"
         CODE_SIGNING_REQUIRED: "NO"

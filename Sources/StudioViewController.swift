@@ -5,7 +5,7 @@ class StudioViewController: UIViewController, WKUIDelegate, WKNavigationDelegate
     private var webView: WKWebView!
     private var loadedLocalFallback = false
 
-    // New GitHub Pages HTTPS URL (Required by iPadOS for Live Camera, Gyroscope & Three.js ES Modules)
+    // GitHub Pages HTTPS URL (Required by iPadOS for Live Camera, Gyroscope & Three.js ES Modules)
     private let livePagesURL = "https://jaxson-jay.github.io/believers-ipad/"
 
     override var prefersStatusBarHidden: Bool { return true }
@@ -21,9 +21,13 @@ class StudioViewController: UIViewController, WKUIDelegate, WKNavigationDelegate
         config.mediaTypesRequiringUserActionForPlayback = []
         config.preferences.setValue(true, forKey: "allowFileAccessFromFileURLs")
         config.setValue(true, forKey: "allowUniversalAccessFromFileURLs")
+        if #available(iOS 13.0, *) {
+            config.defaultWebpagePreferences.preferredContentMode = .recommended
+        }
 
         webView = WKWebView(frame: view.bounds, configuration: config)
         webView.translatesAutoresizingMaskIntoConstraints = false
+        webView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         webView.uiDelegate = self
         webView.navigationDelegate = self
         webView.isOpaque = false
