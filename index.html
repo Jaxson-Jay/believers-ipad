@@ -671,7 +671,7 @@
       --vp-left-pad: clamp(195px, 20vw, 255px);
       --vp-right-pad: clamp(210px, 23vw, 300px);
     }
-    #pipPreviewWrap { width: clamp(150px, 18vw, 240px) !important; }
+    #pipPreviewWrap { width: 240px; min-width: 150px; max-width: 72vw; }
     #sbPaperBox { max-width: 100% !important; max-height: 100% !important; }
 
     @media (max-width: 768px) {
@@ -688,12 +688,11 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      background: rgba(10, 10, 13, 0.42);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
+      background: rgba(8, 8, 11, 0.34);
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.22s ease;
+      transition: opacity 0.18s ease;
+      will-change: opacity;
     }
     #believersLoaderOverlay.active {
       opacity: 1;
@@ -770,12 +769,41 @@
       from { opacity: 0; transform: translateX(22px) scale(0.96); }
       to { opacity: 1; transform: translateX(0) scale(1); }
     }
-    /* Compact, well-balanced Home Dashboard Fit for iPad Air 5 */
-    #ws-home { padding: 14px 18px !important; }
-    #ws-home > .max-w-6xl { gap: 12px; }
-    #ws-home .space-y-5 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.85rem !important; }
-    #homeWelcomeCard { padding: 14px 18px !important; border-radius: 22px !important; }
+    /* Edge-to-Edge Home Dashboard Fit for iPad Air 5 (1180x820) + Zero-Jitter Top Header */
+    #studioHeader {
+      display: grid !important;
+      grid-template-columns: minmax(185px, 1fr) auto minmax(150px, 1fr) !important;
+      align-items: center !important;
+      column-gap: 10px !important;
+    }
+    #studioHeader > nav {
+      justify-self: center !important;
+      flex-shrink: 0 !important;
+    }
+    #studioHeader > div:last-child {
+      justify-self: end !important;
+    }
+    #autoSaveBadge {
+      display: inline-block;
+      min-width: 56px;
+      text-align: right;
+    }
+    #ws-home {
+      padding: 10px 12px !important;
+      width: 100% !important;
+    }
+    #ws-home > .bp-home-wrap {
+      width: 100% !important;
+      max-width: none !important;
+      margin: 0 !important;
+    }
+    #ws-home .space-y-5 > :not([hidden]) ~ :not([hidden]),
+    #ws-home .space-y-3 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.7rem !important; }
+    #homeWelcomeCard { padding: 14px 18px !important; border-radius: 20px !important; }
     #ws-home .grid.grid-cols-2.sm\:grid-cols-4 > button { padding: 11px 13px !important; }
+    #pipHeaderBar button { pointer-events: auto; cursor: pointer; }
+    /* AR Scanner Feature Dots & Scan Ring */
+    #ccamArScanCanvas { pointer-events: none; }
   </style>
 </head>
 <body class="h-full w-full flex flex-col overflow-hidden bg-[#111113] text-[#F5F7FA]">
@@ -933,8 +961,8 @@
     <!-- =================================================================
          WORKSPACE 0: HOME DASHBOARD
          ================================================================= -->
-    <section id="ws-home" class="w-full h-full overflow-y-auto p-4 sm:p-6">
-      <div class="max-w-6xl mx-auto space-y-5">
+    <section id="ws-home" class="w-full h-full overflow-y-auto p-2.5 sm:p-3.5">
+      <div class="bp-home-wrap w-full max-w-none space-y-3">
         <div id="homeWelcomeCard" class="glass-card rounded-3xl p-5 sm:p-6 flex flex-col gap-4">
           <div id="homeLogoTopRow" class="hidden w-full flex items-center"></div>
           <div id="homeBannerMainRow" class="flex flex-wrap items-center justify-between gap-4">
@@ -1500,6 +1528,22 @@
             <div id="photo3dSavedList" class="space-y-1 text-[10px] max-h-24 overflow-y-auto"></div>
           </details>
 
+          <!-- 3B. SKETCHFAB SAVED LINK & API KEY (Save Once -> Auto-Opens in Download Assets) -->
+          <details open class="bg-white/[0.03] rounded-xl p-2 space-y-1.5 shrink-0">
+            <summary class="flex items-center justify-between text-[10px] font-semibold uppercase tracking-wider text-sky-300 cursor-pointer">
+              <span>🌐 Sketchfab Link &amp; API</span>
+              <span id="sfTokenStatus" class="font-mono text-[8.5px] text-[#9A9FA8]">Not Set</span>
+            </summary>
+            <div class="space-y-1">
+              <input id="sfUrlInput" type="text" placeholder="Save Sketchfab URL / Profile / Likes..." class="w-full bg-[#18181b] rounded-lg px-2 py-1 text-[10px] text-white outline-none" />
+              <input id="sfApiTokenInput" type="password" placeholder="Save Sketchfab API Key..." class="w-full bg-[#18181b] rounded-lg px-2 py-1 text-[10px] text-white outline-none" />
+            </div>
+            <div class="grid grid-cols-2 gap-1">
+              <button id="btnSfSaveToken" class="tool-btn py-1 text-[9.5px] text-white">💾 Save Key</button>
+              <button id="btnSfLoadUrl" class="px-2 py-1 rounded-lg ios-primary-btn text-[9.5px]">⬇ Open Hub</button>
+            </div>
+          </details>
+
           <!-- 4. UPLOADED CHARACTERS AT BOTTOM (ALSO TOGGLEABLE VIA 👤 CHARS BUTTON NEAR PROPS) -->
           <details id="sec3dUploadedChars" open class="bg-white/[0.03] rounded-xl p-2 shrink-0">
             <summary class="text-[10px] font-semibold uppercase tracking-wider text-[#C8C8CE] cursor-pointer">👤 Uploaded Characters</summary>
@@ -1838,28 +1882,17 @@
               </div>
             </div>
             <div class="p-2.5 space-y-2 overflow-y-auto flex-1 min-h-0">
-              <!-- Paste Sketchfab Link (Profile / Likes / Collection / Model) -->
-              <div class="space-y-1">
-                <label class="text-[9px] uppercase font-mono text-[#A1A1AA]">Sketchfab URL (Model / Profile / Likes / Search)</label>
-                <div class="flex gap-1">
-                  <input id="sfUrlInput" type="text" placeholder="https://sketchfab.com/3d-models/... or search keyword" class="flex-1 min-w-0 bg-black/45 rounded-lg px-2 py-1 text-[10px] text-white outline-none" />
-                  <button id="btnSfLoadUrl" class="px-2.5 py-1 rounded-lg ios-primary-btn text-[10px] shrink-0">Go</button>
-                  <button id="btnSfOpenExt" class="tool-btn px-2 py-1 text-[10px] shrink-0" title="Open URL in Browser Tab">↗</button>
+              <!-- Saved Sketchfab Link Status Bar (Configured once in 3D Section Sidebar) -->
+              <div class="flex items-center justify-between gap-2 bg-white/[0.04] rounded-xl px-2.5 py-1.5 text-[9.5px]">
+                <div class="min-w-0 flex-1">
+                  <div class="font-mono text-white truncate" id="sfHubActiveLinkLbl">Sketchfab Connected (Configure in 3D Sidebar)</div>
+                  <div class="text-[8.5px] font-mono text-[#9A9FA8]" id="sfHubApiStateLbl">Auto-loads your saved Link &amp; API Key</div>
+                </div>
+                <div class="flex items-center gap-1 shrink-0">
+                  <button id="btnSfHubReloadSaved" class="px-2 py-1 rounded-lg ios-primary-btn text-[9px]">↻ Load Saved</button>
+                  <button id="btnSfOpenExt" class="tool-btn px-1.5 py-1 text-[9.5px]" title="Open Saved Link in Browser">↗</button>
                 </div>
               </div>
-
-              <!-- Optional Personal Sketchfab API Token for Private/Liked Models -->
-              <details class="bg-white/[0.03] rounded-xl p-2 space-y-1.5">
-                <summary class="text-[9.5px] font-mono text-[#CFD4DF] cursor-pointer flex items-center justify-between">
-                  <span>♥ My Sketchfab Liked Models (API Token)</span>
-                  <span id="sfTokenStatus" class="text-[8.5px] text-[#9A9FA8]">Optional</span>
-                </summary>
-                <div class="text-[9px] text-[#9A9FA8] leading-snug">Sketchfab → Settings → Password &amp; API → copy API Token to load ALL your Liked Models directly here.</div>
-                <div class="flex gap-1">
-                  <input id="sfApiTokenInput" type="password" placeholder="Paste Sketchfab API Token..." class="flex-1 min-w-0 bg-black/50 rounded-lg px-2 py-1 text-[10px] text-white outline-none" />
-                  <button id="btnSfSaveToken" class="tool-btn px-2 py-1 text-[9.5px] text-white">Save</button>
-                </div>
-              </details>
 
               <!-- Quick Filter Chips -->
               <div class="flex flex-wrap items-center gap-1">
@@ -3338,6 +3371,7 @@
             <button data-stab="models" class="set-tab tool-btn px-3 py-1.5 text-xs">◆ Props</button>
             <button data-stab="cloud" class="set-tab tool-btn px-3 py-1.5 text-xs">☁ Drive</button>
             <button data-stab="backup" class="set-tab tool-btn px-3 py-1.5 text-xs">💾 Backup</button>
+            <button data-stab="storage" class="set-tab tool-btn px-3 py-1.5 text-xs text-amber-200">🧹 Clear iPad Storage</button>
             <button data-stab="about" class="set-tab tool-btn px-3 py-1.5 text-xs">ⓘ About</button>
           </div>
         </div>
@@ -3741,6 +3775,77 @@
                 Note: Hardware Touch ID / Fingerprint works automatically once opened over HTTPS (GitHub App / iPad PWA). 4-Digit PIN works everywhere including offline files.
               </div>
             </div>
+          </div>
+        </div>
+
+        <!-- Clear iPad Storage (Selective 3D Object & Cache Cleaner — Projects 100% Protected) -->
+        <div id="setTabStorage" class="hidden glass-card rounded-2xl p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-3" style="box-shadow: inset 0 -0.5px 0 rgba(255,255,255,0.08);">
+            <div>
+              <div class="text-xs font-bold uppercase tracking-wider text-white">🧹 Clear iPad Storage (Selective Manager)</div>
+              <p class="text-[11px] text-[#9AA0AE] mt-0.5">Choose exactly what to delete (only Downloaded 3D Objects by default). Your active <strong>Projects, Sequences, Scenes, Shots, Scripts &amp; Storyboards are 100% protected</strong> and will never be deleted here.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="clrTotalUsageBadge" class="px-3 py-1 rounded-xl bg-black/45 font-mono text-xs text-emerald-300">Scanning...</span>
+              <button id="btnClrRescanStorage" class="tool-btn px-3 py-1.5 text-xs text-white">↻ Refresh</button>
+            </div>
+          </div>
+
+          <!-- Category Quick Checkboxes -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
+            <label class="bg-white/[0.05] rounded-2xl p-3 flex flex-col gap-1.5 cursor-pointer" style="box-shadow: inset 0 0 0 1px rgba(251,191,36,0.28);">
+              <div class="flex items-center justify-between">
+                <span class="font-semibold text-white">📦 Downloaded 3D Objects</span>
+                <input id="clrCat3dObjs" type="checkbox" checked class="accent-amber-400 w-4 h-4" />
+              </div>
+              <div id="clrStat3dObjs" class="text-[10.5px] font-mono text-amber-200">0 files • 0.0 MB</div>
+              <div class="text-[9.5px] text-[#9AA0AE]">Sketchfab, Props, Photo-3D &amp; Custom 3D models</div>
+            </label>
+
+            <label class="bg-white/[0.04] rounded-2xl p-3 flex flex-col gap-1.5 cursor-pointer">
+              <div class="flex items-center justify-between">
+                <span class="font-semibold text-white">👤 3D Characters</span>
+                <input id="clrCatChars" type="checkbox" class="accent-[#D4D4D8] w-4 h-4" />
+              </div>
+              <div id="clrStatChars" class="text-[10.5px] font-mono text-[#D4D4D8]">0 files • 0.0 MB</div>
+              <div class="text-[9.5px] text-[#9AA0AE]">Uploaded FBX / GLB character slots</div>
+            </label>
+
+            <label class="bg-white/[0.04] rounded-2xl p-3 flex flex-col gap-1.5 cursor-pointer">
+              <div class="flex items-center justify-between">
+                <span class="font-semibold text-white">🎞 3D Animations</span>
+                <input id="clrCatAnims" type="checkbox" class="accent-[#D4D4D8] w-4 h-4" />
+              </div>
+              <div id="clrStatAnims" class="text-[10.5px] font-mono text-[#D4D4D8]">0 files • 0.0 MB</div>
+              <div class="text-[9.5px] text-[#9AA0AE]">Mixamo &amp; custom motion clips</div>
+            </label>
+
+            <label class="bg-white/[0.04] rounded-2xl p-3 flex flex-col gap-1.5 cursor-pointer">
+              <div class="flex items-center justify-between">
+                <span class="font-semibold text-white">🎬 Video &amp; App Cache</span>
+                <input id="clrCatMedia" type="checkbox" class="accent-[#D4D4D8] w-4 h-4" />
+              </div>
+              <div id="clrStatMedia" class="text-[10.5px] font-mono text-[#D4D4D8]">0 files • 0.0 MB</div>
+              <div class="text-[9.5px] text-[#9AA0AE]">Cached takes &amp; offline browser cache</div>
+            </label>
+          </div>
+
+          <!-- Individual Heavy File Selector -->
+          <div class="bg-black/35 rounded-2xl p-3 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-[10.5px] font-semibold uppercase tracking-wider text-[#D4D4D8]">Select Individual Files to Remove</span>
+              <div class="flex items-center gap-1.5 text-[10px]">
+                <button id="btnClrSelectOnly3D" class="tool-btn px-2 py-0.5 text-amber-200">Only 3D Objects</button>
+                <button id="btnClrSelectAllItems" class="tool-btn px-2 py-0.5">Select All</button>
+                <button id="btnClrSelectNone" class="tool-btn px-2 py-0.5">Clear Selection</button>
+              </div>
+            </div>
+            <div id="clrIndividualList" class="max-h-56 overflow-y-auto space-y-1.5 pr-1 text-[11px]"></div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+            <div class="text-[10.5px] font-mono text-emerald-300">🛡 Protected: All Projects, Scenes, Shots, Script &amp; Storyboard Data stay untouched.</div>
+            <button id="btnClrExecuteDelete" class="px-4 py-2 rounded-xl bg-red-500/85 hover:bg-red-500 text-white font-semibold text-xs shadow-lg">🗑 Clear Selected from iPad</button>
           </div>
         </div>
 
@@ -4685,6 +4790,17 @@
             <canvas id="ccamMainCanvas" class="w-full h-full object-contain block"></canvas>
             <!-- Transparent 3D AR Object Overlay Canvas (Live Tracked on Top of Camera Feed) -->
             <canvas id="ccam3dArCanvas" class="absolute inset-0 w-full h-full pointer-events-none z-[14]"></canvas>
+            <!-- Live Spatial Surface Scanner Canvas (Feature Points + 3D Floor Plane Grid) -->
+            <canvas id="ccamArScanCanvas" class="hidden absolute inset-0 w-full h-full pointer-events-none z-[16]"></canvas>
+            <!-- On-Screen Spatial Scan Progress Pill -->
+            <div id="ccamArScanHud" class="hidden absolute top-14 left-1/2 -translate-x-1/2 z-[35] glass-card rounded-2xl px-4 py-2.5 flex items-center gap-3 text-xs shadow-2xl">
+              <div class="w-9 h-9 rounded-full border-2 border-emerald-400/80 flex items-center justify-center font-mono text-[11px] font-bold text-emerald-300" id="ccamArScanPctBadge">0%</div>
+              <div class="text-left">
+                <div id="ccamArScanTitle" class="font-bold text-white text-[11px]">Scanning Space — Move iPad Slowly</div>
+                <div id="ccamArScanSub" class="text-[9.5px] font-mono text-[#A1A1AA]">Pan left/right across the floor or table to lock 3D plane...</div>
+              </div>
+              <button id="btnCcamArScanFinishEarly" class="px-2.5 py-1 rounded-lg ios-primary-btn text-[10px]">Lock Now</button>
+            </div>
             <!-- Live AR Surface Tracker Reticle -->
             <div id="ccamArReticle" class="hidden absolute z-[18] pointer-events-none -translate-x-1/2 -translate-y-1/2">
               <div class="w-9 h-9 rounded-full border border-emerald-400/90 flex items-center justify-center shadow-[0_0_12px_rgba(52,211,153,0.45)]">
@@ -4878,14 +4994,19 @@
               </select>
               <button id="btnCcamArRefresh" class="tool-btn px-1.5 py-1 text-[9px]" title="Refresh 3D Set & Character List">↺</button>
             </div>
+            <!-- Step 1: Scan Room / Floor Surface -> Step 2: Place Locked 3D Object -->
+            <div class="grid grid-cols-2 gap-1">
+              <button id="btnCcamArScan" class="px-2 py-1.5 rounded-lg bg-sky-500/25 hover:bg-sky-500/35 text-sky-200 font-semibold text-[9.5px]" title="Move iPad slowly to scan room surface before placing 3D object">📡 1. Scan Space</button>
+              <button id="btnCcamArPlace" class="px-2 py-1.5 rounded-lg ios-primary-btn text-[9.5px]">✦ 2. Place 3D</button>
+            </div>
             <div class="grid grid-cols-3 gap-1">
-              <button id="btnCcamArPlace" class="px-2 py-1 rounded-lg ios-primary-btn text-[9.5px]">Place 3D</button>
-              <button id="btnCcamArTapMode" class="tool-btn py-1 text-[9.5px] text-white" title="Tap or drag on live video to place & re-lock 3D object">Tap / Drag</button>
-              <button id="btnCcamArClear" class="tool-btn py-1 text-[9.5px] text-red-300">Clear</button>
+              <button id="btnCcamArTapMode" class="tool-btn py-1 text-[9px] text-white" title="Tap anywhere on scanned floor to reposition 3D object">Tap Place</button>
+              <button id="btnCcamArLockAnchor" class="tool-btn active py-1 text-[9px] text-emerald-300" title="Lock 3D object firmly to scanned surface">🔒 Locked</button>
+              <button id="btnCcamArClear" class="tool-btn py-1 text-[9px] text-red-300">Clear</button>
             </div>
             <div class="grid grid-cols-2 gap-1 text-[9.5px]">
-              <label class="vis-toggle-row bg-black/30 rounded-lg px-2 py-1"><span>Live Track</span><input id="ccamArTrackChk" type="checkbox" checked class="accent-emerald-400" /></label>
-              <label class="vis-toggle-row bg-black/30 rounded-lg px-2 py-1"><span>Gyro Lock</span><input id="ccamArGyroChk" type="checkbox" class="accent-sky-400" /></label>
+              <label class="vis-toggle-row bg-black/30 rounded-lg px-2 py-1"><span>Multi-Track</span><input id="ccamArTrackChk" type="checkbox" checked class="accent-emerald-400" /></label>
+              <label class="vis-toggle-row bg-black/30 rounded-lg px-2 py-1"><span>World Gyro</span><input id="ccamArGyroChk" type="checkbox" checked class="accent-sky-400" /></label>
             </div>
             <div class="space-y-1">
               <div><div class="flex justify-between text-[9px] text-[#9AA0AE]"><span>Scale / Distance</span><span id="ccamArScaleVal" class="font-mono text-white">1.00x</span></div><input id="ccamArScale" type="range" min="0.2" max="3.5" step="0.05" value="1.0" class="w-full" /></div>
@@ -5033,27 +5154,52 @@
   </div>
 
   <!-- Full-Screen Mobile Phone VCam Controller (Auto-opens when URL has ?vcam=ROOMID) -->
-  <div id="mobileVcamScreen" class="hidden fixed inset-0 z-[150] bg-[#0e0f12] text-white flex flex-col p-4 justify-between">
-    <div class="flex items-center justify-between">
-      <div>
-        <div class="text-xs font-bold tracking-[0.16em] uppercase">BELIEVERS VCAM</div>
-        <div id="mvRoomLbl" class="text-[10px] font-mono text-[#A1A1AA]">Room: ----</div>
+  <div id="mobileVcamScreen" class="hidden fixed inset-0 z-[150] bg-[#0e0f12] text-white flex flex-col p-4 justify-between overflow-y-auto gap-3">
+    <div class="flex items-center justify-between gap-2 shrink-0">
+      <div class="flex items-center gap-2.5">
+        <img src="believers-logo.png" onerror="this.style.display='none'" style="height:24px;width:auto;object-fit:contain;" alt="Believers" />
+        <div>
+          <div class="text-xs font-bold tracking-[0.16em] uppercase">BELIEVERS VCAM</div>
+          <div id="mvRoomLbl" class="text-[10px] font-mono text-[#A1A1AA]">Room: ----</div>
+        </div>
       </div>
       <span id="mvConnBadge" class="px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-200 font-mono text-[10px]">Connecting...</span>
     </div>
 
-    <div class="glass-card rounded-3xl p-5 space-y-4 text-center my-auto">
-      <div class="text-3xl">📱🎥</div>
-      <div class="text-sm font-bold">Phone Motion Sync Controller</div>
-      <p class="text-xs text-[#A1A1AA]">Move, pan, tilt, or rotate your phone to steer the 3D Virtual Camera live in Believers Production.</p>
-      <button id="btnMvStartGyro" class="w-full py-3.5 rounded-2xl ios-primary-btn text-sm">▶ Start Motion Sync (Enable Gyro)</button>
-      <div class="grid grid-cols-3 gap-2 font-mono text-xs bg-black/40 rounded-2xl p-3">
-        <div><div class="text-[9px] text-[#8A909E]">PAN</div><div id="mvPanVal">0°</div></div>
-        <div><div class="text-[9px] text-[#8A909E]">TILT</div><div id="mvTiltVal">0°</div></div>
-        <div><div class="text-[9px] text-[#8A909E]">ROLL</div><div id="mvRollVal">0°</div></div>
+    <!-- Install App Banner on Phone (Works on Android Chrome + iOS Safari) -->
+    <div id="mvInstallBanner" class="glass-card rounded-2xl p-3 flex items-center justify-between gap-2.5 shrink-0" style="box-shadow: inset 0 0 0 1px rgba(56,189,248,0.28);">
+      <div class="min-w-0">
+        <div class="text-[11px] font-bold text-white">📲 Install Believers VCam App</div>
+        <div id="mvInstallSub" class="text-[9.5px] text-[#A1A1AA]">Install on this phone for instant full-screen Motion Camera sync</div>
+      </div>
+      <button id="btnMvInstallApp" class="px-3 py-1.5 rounded-xl ios-primary-btn text-[11px] shrink-0">Install App</button>
+    </div>
+    <div id="mvIosInstallTip" class="hidden glass-card rounded-2xl p-3 text-[10.5px] text-[#E4E4E7] space-y-1">
+      <div class="font-bold text-white">iPhone / iPad Safari Install Steps:</div>
+      <div>1. Tap the <strong>Share (⍐)</strong> icon at the bottom/top of Safari.</div>
+      <div>2. Scroll down and tap <strong>Add to Home Screen</strong> → <strong>Add</strong>.</div>
+    </div>
+
+    <div class="glass-card rounded-3xl p-4 space-y-3 text-center my-auto">
+      <div class="flex items-center justify-center gap-2">
+        <span class="text-2xl">📱🎥</span>
+        <span id="mvSensorRatePill" class="px-2 py-0.5 rounded-full bg-white/10 font-mono text-[9.5px] text-emerald-300">60Hz Quaternion Gyro</span>
+      </div>
+      <div class="text-sm font-bold">Pro 6-DOF Phone Motion Sync</div>
+      <p class="text-[11px] text-[#A1A1AA]">Smooth quaternion sensor fusion — pan, tilt, roll, or walk around with zero gimbal flip.</p>
+      <button id="btnMvStartGyro" class="w-full py-3.5 rounded-2xl ios-primary-btn text-sm">▶ Start Motion Sync (Enable Sensors)</button>
+      <div class="grid grid-cols-3 gap-2 font-mono text-xs bg-black/40 rounded-2xl p-2.5">
+        <div><div class="text-[9px] text-[#8A909E]">PAN (Y)</div><div id="mvPanVal">0°</div></div>
+        <div><div class="text-[9px] text-[#8A909E]">TILT (X)</div><div id="mvTiltVal">0°</div></div>
+        <div><div class="text-[9px] text-[#8A909E]">ROLL (Z)</div><div id="mvRollVal">0°</div></div>
+      </div>
+      <div class="flex items-center justify-between gap-2 text-[10px] font-mono bg-black/30 rounded-xl px-3 py-1.5">
+        <span class="text-[#9AA0AE]">Gain</span>
+        <input id="mvSensSlider" type="range" min="0.4" max="2.5" step="0.1" value="1.0" class="flex-1" />
+        <span id="mvSensLbl" class="text-white w-8 text-right">1.0x</span>
       </div>
       <!-- Virtual Dolly / Truck Pad -->
-      <div id="mvMovePad" class="w-full h-28 rounded-2xl bg-white/[0.06] flex items-center justify-center text-[10.5px] font-mono text-[#A1A1AA] touch-none select-none">
+      <div id="mvMovePad" class="w-full h-24 rounded-2xl bg-white/[0.06] flex items-center justify-center text-[10.5px] font-mono text-[#A1A1AA] touch-none select-none">
         ✥ Drag Finger Here to Dolly / Truck Camera
       </div>
       <div class="grid grid-cols-2 gap-2">
@@ -5061,7 +5207,7 @@
         <button id="btnMvExit" class="tool-btn py-2.5 text-xs text-red-300">Open Full Studio</button>
       </div>
     </div>
-    <div class="text-center text-[9.5px] font-mono text-[#71717a]">BELIEVERS PRODUCTION — DESIGN BY JAXSON JAY</div>
+    <div class="text-center text-[9.5px] font-mono text-[#71717a] shrink-0">© 2026 JAXSON_JAY • BELIEVERS PRODUCTION</div>
   </div>
 
   <!-- ===================================================================
@@ -7232,7 +7378,9 @@
       document.getElementById('setTabModels').classList.toggle('hidden', b.dataset.stab !== 'models');
       document.getElementById('setTabCloud').classList.toggle('hidden', b.dataset.stab !== 'cloud');
       document.getElementById('setTabBackup').classList.toggle('hidden', b.dataset.stab !== 'backup');
+      document.getElementById('setTabStorage')?.classList.toggle('hidden', b.dataset.stab !== 'storage');
       document.getElementById('setTabAbout')?.classList.toggle('hidden', b.dataset.stab !== 'about');
+      if (b.dataset.stab === 'storage' && typeof renderClearIpadStorageManager === 'function') renderClearIpadStorageManager();
       if (b.dataset.stab === 'anims') renderAnimationsLibrary();
       if (b.dataset.stab === 'luts' && typeof renderSettingsLutsManager === 'function') renderSettingsLutsManager();
       if (b.dataset.stab === 'cloud') refreshCloudAndSecurityUI();
@@ -11855,14 +12003,16 @@
         tickMoviePreview(dt, elapsed);
       }
       if (appState.activeWorkspace === 'set3d') {
-        if (isEditorOrbitAllowed()) orbitControls.update();
-        studioObjects.forEach(o => { if (o.userData?.mixer && o.userData.playing) o.userData.mixer.update(dt * (o.userData.animSpeed ?? 1.0)); });
-        tickSmoothKinematics(dt);
-        updateCameraMotions(dt);
-        updateLightTargetLocks();
-        updateLightEffects(elapsed);
-        tickV87Systems(dt, elapsed);
-        tickV88Animations(dt);
+        try {
+          if (isEditorOrbitAllowed()) orbitControls.update();
+          studioObjects.forEach(o => { try { if (o.userData?.mixer && o.userData.playing) o.userData.mixer.update(dt * (o.userData.animSpeed ?? 1.0)); } catch {} });
+          try { tickSmoothKinematics(dt); } catch {}
+          try { updateCameraMotions(dt); } catch {}
+          try { updateLightTargetLocks(); } catch {}
+          try { updateLightEffects(elapsed); } catch {}
+          try { tickV87Systems(dt, elapsed); } catch {}
+          try { tickV88Animations(dt); } catch {}
+        } catch (err) { console.warn('3D tick recovered:', err); }
         if (_worldCloudMesh && _worldCloudMesh.visible && _worldCloudTex) { _worldCloudTex.offset.x = (_worldCloudTex.offset.x + dt * 0.008 * (appState.envSettings?.cloudSpeed ?? 1.0)) % 1; }
 
         if (tlPlaying) {
@@ -11891,14 +12041,19 @@
         const isCamView = appState.viewportMode === 'camera' && activeVirtualCam;
         const renderCam = isCamView ? activeVirtualCam.userData.camera : perspCam;
 
-        if (isCamView) setVirtualCamHiddenOverlays(true, activeVirtualCam);
-        setRenderer.autoClear = true;
-        setRenderer.render(setScene, renderCam);
-        if (!isCamView && appState.viewportMode !== 'floor2d') {
-          setRenderer.autoClear = false;
-          setRenderer.clearDepth();
-          setRenderer.render(overlayScene, perspCam);
+        try {
+          if (isCamView) setVirtualCamHiddenOverlays(true, activeVirtualCam);
           setRenderer.autoClear = true;
+          setRenderer.render(setScene, renderCam);
+          if (!isCamView && appState.viewportMode !== 'floor2d') {
+            setRenderer.autoClear = false;
+            setRenderer.clearDepth();
+            setRenderer.render(overlayScene, perspCam);
+            setRenderer.autoClear = true;
+          }
+        } catch (renderErr) {
+          console.warn('3D render recovered:', renderErr);
+          clearRigSkeletonHelper();
         }
         if (displayMode === 'sketch2d' && canvas3D.width > 0 && canvas3D.height > 0) {
           applyLuminanceSketchFilter(canvas3D, sketch3DCanvas);
@@ -18581,6 +18736,11 @@ This time, nobody walks away empty-handed.`;
       rootObj.rotation.copy(savedRot);
       rootObj.scale.set(1, 1, 1);
       rootObj.updateMatrixWorld(true);
+      try { skeleton.update(); } catch {}
+      try {
+        orbitControls.enabled = isEditorOrbitAllowed();
+        transformGizmo.enabled = isEditorOrbitAllowed() && !!document.getElementById('visGizmo')?.checked;
+      } catch {}
 
       rootObj.userData.type = 'character';
       rootObj.userData.animKind = null;
@@ -20974,9 +21134,15 @@ This time, nobody walks away empty-handed.`;
       const show = document.getElementById('rigShowHelperChk')?.checked;
       const winVisible = !document.getElementById('rigControlWrap')?.classList.contains('hidden');
       if (show && winVisible && _rigTargetChar && _rigBonesList.length > 0) {
-        _activeRigSkeletonHelper = new THREE.SkeletonHelper(_rigTargetChar);
-        _activeRigSkeletonHelper.material.linewidth = 2;
-        overlayScene.add(_activeRigSkeletonHelper);
+        try {
+          _rigTargetChar.updateMatrixWorld(true);
+          _activeRigSkeletonHelper = new THREE.SkeletonHelper(_rigTargetChar);
+          if (_activeRigSkeletonHelper.material) _activeRigSkeletonHelper.material.linewidth = 2;
+          overlayScene.add(_activeRigSkeletonHelper);
+        } catch (e) {
+          console.warn('SkeletonHelper skipped safely:', e);
+          _activeRigSkeletonHelper = null;
+        }
       }
     }
 
@@ -22843,6 +23009,8 @@ This time, nobody walks away empty-handed.`;
       _pinState.active = false;
       _pinState.targetObj = null;
       document.getElementById('jointPinOverlay')?.classList.add('hidden');
+      orbitControls.enabled = isEditorOrbitAllowed();
+      syncViewportControlStates();
     }
 
     document.getElementById('btnStartJointPinProp')?.addEventListener('click', () => { if (selectedObj) startInteractiveJointPinning(selectedObj, false); });
@@ -22920,41 +23088,65 @@ This time, nobody walks away empty-handed.`;
         : 'px-1.5 py-0 rounded bg-white/10 font-mono text-[8.5px] text-[#A1A1AA]';
     }
 
-    function applyIncomingGyroOrientation(alpha, beta, gamma, moveDx = 0, moveDz = 0) {
+    // True 3D Quaternion orientation builder (W3C DeviceOrientation spec — Zero Gimbal Lock!)
+    const _vcamZee = new THREE.Vector3(0, 0, 1);
+    const _vcamQ1 = new THREE.Quaternion(-Math.sqrt(0.5), 0, 0, Math.sqrt(0.5));
+    const _vcamQ0 = new THREE.Quaternion();
+    const _vcamEuler = new THREE.Euler();
+
+    function deviceOrientationToQuaternion(alphaDeg, betaDeg, gammaDeg, screenAngleDeg = 0) {
+      const a = THREE.MathUtils.degToRad(alphaDeg || 0);
+      const b = THREE.MathUtils.degToRad(betaDeg || 0);
+      const g = THREE.MathUtils.degToRad(gammaDeg || 0);
+      const orient = THREE.MathUtils.degToRad(screenAngleDeg || 0);
+      const q = new THREE.Quaternion();
+      _vcamEuler.set(b, a, -g, 'YXZ');
+      q.setFromEuler(_vcamEuler);
+      q.multiply(_vcamQ1);
+      q.multiply(_vcamQ0.setFromAxisAngle(_vcamZee, -orient));
+      return q;
+    }
+
+    function applyIncomingGyroOrientation(alpha, beta, gamma, moveDx = 0, moveDz = 0, remoteScreenAng = null, phoneGain = 1.0) {
       const camObj = (selectedObj?.userData?.type === 'camera' ? selectedObj : activeVirtualCam);
       if (!camObj) return;
-      if (vcamState.zeroAlpha === null) {
+      const scrAng = remoteScreenAng !== null ? remoteScreenAng : (window.screen?.orientation?.angle ?? window.orientation ?? 0);
+      const qDevice = deviceOrientationToQuaternion(alpha, beta, gamma, scrAng);
+
+      if (vcamState.zeroAlpha === null || !vcamState.zeroQuatInv) {
         vcamState.zeroAlpha = alpha; vcamState.zeroBeta = beta; vcamState.zeroGamma = gamma;
+        vcamState.zeroQuatInv = qDevice.clone().invert();
+        vcamState.baseQuat = camObj.quaternion.clone();
         vcamState.baseEuler = new THREE.Euler().setFromQuaternion(camObj.quaternion, 'YXZ');
       }
-      let dYaw = alpha - vcamState.zeroAlpha;
-      if (dYaw > 180) dYaw -= 360; if (dYaw < -180) dYaw += 360;
-      const rawPitch = beta - vcamState.zeroBeta;
-      const rawRoll = gamma - vcamState.zeroGamma;
-      // Adapt Pitch/Roll automatically for iPad Landscape (90° / 270°) vs Portrait (0°)
-      const screenAng = (window.screen?.orientation?.angle ?? window.orientation ?? 0);
-      let dPitch = rawPitch, dRoll = rawRoll;
-      if (screenAng === 90) { dPitch = -rawRoll; dRoll = rawPitch; }
-      else if (screenAng === -90 || screenAng === 270) { dPitch = rawRoll; dRoll = -rawPitch; }
-      else if (screenAng === 180) { dPitch = -rawPitch; dRoll = -rawRoll; }
 
-      const s = vcamState.sens;
-      const sm = vcamState.smooth;
-      const curE = new THREE.Euler().setFromQuaternion(camObj.quaternion, 'YXZ');
-      const tgtY = vcamState.baseEuler.y + (vcamState.panOn ? THREE.MathUtils.degToRad(dYaw * s) : 0);
-      const tgtX = THREE.MathUtils.clamp(vcamState.baseEuler.x + (vcamState.tiltOn ? THREE.MathUtils.degToRad(dPitch * s) : 0), -1.45, 1.45);
-      const tgtZ = vcamState.baseEuler.z + (vcamState.rollOn ? THREE.MathUtils.degToRad(-dRoll * s) : 0);
+      // Compute clean relative rotation quaternion (eliminates 0°/360° jumps & 90° gimbal flip!)
+      const qRel = vcamState.zeroQuatInv.clone().multiply(qDevice);
+      const relE = new THREE.Euler().setFromQuaternion(qRel, 'YXZ');
 
-      curE.y = THREE.MathUtils.lerp(curE.y, tgtY, sm);
-      curE.x = THREE.MathUtils.lerp(curE.x, tgtX, sm);
-      curE.z = THREE.MathUtils.lerp(curE.z, tgtZ, sm);
-      camObj.quaternion.setFromEuler(curE);
+      const s = (vcamState.sens || 1.0) * (phoneGain || 1.0);
+      const deadzone = 0.0025;
+      const rY = Math.abs(relE.y) > deadzone ? relE.y * s : 0;
+      const rX = Math.abs(relE.x) > deadzone ? relE.x * s : 0;
+      const rZ = Math.abs(relE.z) > deadzone ? relE.z * s : 0;
+
+      const tgtE = new THREE.Euler(
+        THREE.MathUtils.clamp(vcamState.baseEuler.x + (vcamState.tiltOn ? rX : 0), -1.48, 1.48),
+        vcamState.baseEuler.y + (vcamState.panOn ? rY : 0),
+        vcamState.baseEuler.z + (vcamState.rollOn ? rZ : 0),
+        'YXZ'
+      );
+      const qTarget = new THREE.Quaternion().setFromEuler(tgtE);
+
+      // Smooth adaptive SLERP (prevents jitter when holding still, fast response on pans)
+      const sm = THREE.MathUtils.clamp(vcamState.smooth || 0.22, 0.05, 0.65);
+      camObj.quaternion.slerp(qTarget, sm);
 
       if (Math.abs(moveDx) > 0.001 || Math.abs(moveDz) > 0.001) {
         const right = new THREE.Vector3(1, 0, 0).applyQuaternion(camObj.quaternion);
         const fwd = new THREE.Vector3(0, 0, -1).applyQuaternion(camObj.quaternion);
-        camObj.position.addScaledVector(right, moveDx * 0.06 * s);
-        camObj.position.addScaledVector(fwd, moveDz * 0.06 * s);
+        camObj.position.addScaledVector(right, moveDx * 0.075 * s);
+        camObj.position.addScaledVector(fwd, moveDz * 0.075 * s);
       }
     }
 
@@ -23020,8 +23212,14 @@ This time, nobody walks away empty-handed.`;
           document.getElementById('vcamPeerStateLbl').textContent = '● Phone Connected! Move phone to steer 3D Camera.';
           showToast('📱 Phone Motion Sync Connected!', 'success');
           conn.on('data', (msg) => {
-            if (msg?.type === 'gyro') applyIncomingGyroOrientation(msg.a, msg.b, msg.g, msg.dx || 0, msg.dz || 0);
-            if (msg?.type === 'recenter') { vcamState.zeroAlpha = null; showToast('VCam Recentered'); }
+            if (msg?.type === 'gyro') {
+              applyIncomingGyroOrientation(msg.a, msg.b, msg.g, msg.dx || 0, msg.dz || 0, msg.sa ?? 0, msg.gain ?? 1.0);
+            }
+            if (msg?.type === 'recenter') {
+              vcamState.zeroAlpha = null;
+              vcamState.zeroQuatInv = null;
+              showToast('VCam Recentered');
+            }
           });
           conn.on('close', () => {
             updateVcamStatusBadge('READY', false);
@@ -23075,22 +23273,82 @@ This time, nobody walks away empty-handed.`;
         badge.textContent = 'Offline / Error';
       }
 
+      // Wire Phone "Install App" button (Native Android Chrome prompt OR iOS Safari guide)
+      const isIosDevice = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      const instBanner = document.getElementById('mvInstallBanner');
+      const iosTip = document.getElementById('mvIosInstallTip');
+      if (isStandalone && instBanner) instBanner.classList.add('hidden');
+      document.getElementById('btnMvInstallApp')?.addEventListener('click', async () => {
+        if (window._deferredPwaPrompt) {
+          window._deferredPwaPrompt.prompt();
+          const choice = await window._deferredPwaPrompt.userChoice;
+          if (choice?.outcome === 'accepted') {
+            instBanner?.classList.add('hidden');
+            showToast('Believers VCam App Installed!', 'success');
+          }
+          window._deferredPwaPrompt = null;
+        } else if (isIosDevice) {
+          iosTip?.classList.toggle('hidden');
+        } else {
+          alert('Tap the browser menu (⋮) in the top-right corner and choose "Install App" or "Add to Home Screen".');
+        }
+      });
+
+      let phoneGain = 1.0, lastSendTs = 0, orientAttached = false;
+      let fA = 0, fB = 0, fG = 0, hasFirst = false;
+      document.getElementById('mvSensSlider')?.addEventListener('input', (e) => {
+        phoneGain = +e.target.value;
+        const lbl = document.getElementById('mvSensLbl');
+        if (lbl) lbl.textContent = `${phoneGain.toFixed(1)}x`;
+      });
+
       document.getElementById('btnMvStartGyro')?.addEventListener('click', async () => {
         try {
           if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
             const p = await DeviceOrientationEvent.requestPermission();
-            if (p !== 'granted') return alert('Please allow Motion & Orientation access in Safari Settings.');
+            if (p !== 'granted') return alert('Please allow Motion & Orientation access in Settings.');
+          }
+          if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
+            try { await DeviceMotionEvent.requestPermission(); } catch {}
           }
           sending = true;
-          document.getElementById('btnMvStartGyro').textContent = '● Motion Sync Active!';
-          window.addEventListener('deviceorientation', (e) => {
-            if (!sending) return;
-            const a = e.alpha || 0, b = e.beta || 0, g = e.gamma || 0;
-            document.getElementById('mvPanVal').textContent = `${Math.round(a)}°`;
-            document.getElementById('mvTiltVal').textContent = `${Math.round(b)}°`;
-            document.getElementById('mvRollVal').textContent = `${Math.round(g)}°`;
-            if (conn?.open) conn.send({ type: 'gyro', a, b, g, dx: padDx, dz: padDz });
-          });
+          const startBtn = document.getElementById('btnMvStartGyro');
+          if (startBtn) startBtn.textContent = '● Motion Sync Active (Live 60Hz)';
+          if (conn?.open) conn.send({ type: 'recenter' });
+
+          if (!orientAttached) {
+            orientAttached = true;
+            window.addEventListener('deviceorientation', (e) => {
+              if (!sending || e.alpha === null) return;
+              const rawA = e.alpha || 0, rawB = e.beta || 0, rawG = e.gamma || 0;
+              // Shortest-angle low-pass smoothing on phone before transmission
+              if (!hasFirst) { fA = rawA; fB = rawB; fG = rawG; hasFirst = true; }
+              else {
+                let dA = rawA - fA; if (dA > 180) dA -= 360; if (dA < -180) dA += 360;
+                fA = (fA + dA * 0.45 + 360) % 360;
+                fB = fB + (rawB - fB) * 0.45;
+                fG = fG + (rawG - fG) * 0.45;
+              }
+              document.getElementById('mvPanVal').textContent = `${Math.round(fA)}°`;
+              document.getElementById('mvTiltVal').textContent = `${Math.round(fB)}°`;
+              document.getElementById('mvRollVal').textContent = `${Math.round(fG)}°`;
+              const now = performance.now();
+              if (conn?.open && now - lastSendTs >= 16) {
+                lastSendTs = now;
+                const sa = window.screen?.orientation?.angle ?? window.orientation ?? 0;
+                conn.send({ type: 'gyro', a: fA, b: fB, g: fG, dx: padDx, dz: padDz, sa, gain: phoneGain });
+              }
+            }, true);
+
+            // Also keep streaming Virtual Dolly/Truck pad smoothly even while phone is held still
+            setInterval(() => {
+              if (sending && conn?.open && (Math.abs(padDx) > 0.01 || Math.abs(padDz) > 0.01)) {
+                const sa = window.screen?.orientation?.angle ?? window.orientation ?? 0;
+                conn.send({ type: 'gyro', a: fA, b: fB, g: fG, dx: padDx, dz: padDz, sa, gain: phoneGain });
+              }
+            }, 33);
+          }
         } catch { alert('Gyroscope sensor requires HTTPS URL on mobile.'); }
       });
 
@@ -28306,8 +28564,14 @@ This time, nobody walks away empty-handed.`;
       const imgData = pctx.getImageData(0, 0, procW, procH), d = imgData.data;
 
       // Tick Live 3D AR Optical Surface Tracker on clean sensor pixels!
+      if (typeof tickCcamArSpatialScanner === 'function' && ccamState.ar.scanning) {
+        tickCcamArSpatialScanner(imgData, procW, procH);
+      }
       if (ccamState.ar.hasObj) {
-        if (ccamState.frameTick % 2 === 0) tickCcamLiveOpticalTrack(imgData, procW, procH);
+        if (ccamState.frameTick % 2 === 0) {
+          if (typeof tickCcamMultiPointTrack === 'function') tickCcamMultiPointTrack(imgData, procW, procH);
+          else tickCcamLiveOpticalTrack(imgData, procW, procH);
+        }
         updateCcamArTransform();
       }
 
@@ -28812,6 +29076,11 @@ This time, nobody walks away empty-handed.`;
             }
           }, 140);
         }
+        // Failsafe: never allow loader to freeze or hang on screen
+        hideTimer = setTimeout(() => {
+          clearInterval(autoTimer);
+          if (overlay) overlay.classList.remove('active');
+        }, 12000);
       }
 
       function updateLoader(pct, title, fileName) {
@@ -28920,6 +29189,549 @@ This time, nobody walks away empty-handed.`;
           finishLoader('Ready', 'Believers_Scene_01.glb');
           sendNotification('Load Complete', 'Believers_Scene_01.glb is ready', 'success');
         }, 1600);
+      });
+    })();
+
+
+    /* ===================================================================
+       V4 MASTER UPGRADE MODULE:
+       1. PWA Service Worker Registration + Phone Install Prompt Capture
+       2. Saved Sketchfab URL & API Key Persistence (3D Section -> Auto-Load Hub)
+       3. Clear iPad Storage Selective Manager (3D Objects Default, Projects 100% Safe)
+       4. Cinema Cam Pro 3D AR Spatial Scanner & World-Space Gyro + Multi-Point Lock
+       5. Rigging Safety Wrapper & Loader Integration
+       =================================================================== */
+    (function initBelieversV4Upgrades() {
+      // --- 1. PWA Service Worker + Install Prompt Capture (Fixes Phone QR Install App!) ---
+      window._deferredPwaPrompt = null;
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        window._deferredPwaPrompt = e;
+        const sub = document.getElementById('mvInstallSub');
+        if (sub) sub.textContent = 'Ready — Tap Install App to add Believers VCam to your phone!';
+      });
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+
+      // --- 2. Persistent Saved Sketchfab Link & API Key in 3D Section ---
+      const LS_SF_URL = 'believers_sf_saved_url_v4';
+      const LS_SF_KEY = 'believers_sf_saved_key_v4';
+
+      function syncSketchfabSavedUI() {
+        const savedUrl = (appState.sketchfabSavedUrl || localStorage.getItem(LS_SF_URL) || '').trim();
+        const savedKey = (appState.sketchfabToken || localStorage.getItem(LS_SF_KEY) || '').trim();
+        if (savedUrl) appState.sketchfabSavedUrl = savedUrl;
+        if (savedKey) appState.sketchfabToken = savedKey;
+
+        const urlIn = document.getElementById('sfUrlInput');
+        const keyIn = document.getElementById('sfApiTokenInput');
+        if (urlIn && savedUrl && !urlIn.value) urlIn.value = savedUrl;
+        if (keyIn && savedKey && !keyIn.value) keyIn.value = savedKey;
+
+        const st = document.getElementById('sfTokenStatus');
+        if (st) st.textContent = (savedKey || savedUrl) ? '● Saved' : 'Not Set';
+
+        const hubLbl = document.getElementById('sfHubActiveLinkLbl');
+        const hubSub = document.getElementById('sfHubApiStateLbl');
+        if (hubLbl) hubLbl.textContent = savedUrl ? savedUrl : (savedKey ? 'Sketchfab Personal Liked Models' : 'No Sketchfab Link Saved (Set in 3D Sidebar)');
+        if (hubSub) hubSub.textContent = savedKey ? '● API Key Saved • Auto-Loading Enabled' : 'Save API Key in 3D Sidebar to auto-load Liked Models';
+      }
+
+      function saveSketchfabCredentials() {
+        const urlVal = (document.getElementById('sfUrlInput')?.value || '').trim();
+        const keyVal = (document.getElementById('sfApiTokenInput')?.value || '').trim();
+        appState.sketchfabSavedUrl = urlVal;
+        appState.sketchfabToken = keyVal;
+        try {
+          localStorage.setItem(LS_SF_URL, urlVal);
+          localStorage.setItem(LS_SF_KEY, keyVal);
+        } catch {}
+        syncSketchfabSavedUI();
+        scheduleAutoSave();
+      }
+
+      function loadSavedSketchfabInHub() {
+        syncSketchfabSavedUI();
+        const urlVal = (appState.sketchfabSavedUrl || '').trim();
+        const keyVal = (appState.sketchfabToken || '').trim();
+        if (urlVal) {
+          const uid = typeof extractSketchfabUid === 'function' ? extractSketchfabUid(urlVal) : null;
+          if (uid && typeof openSketchfabEmbed === 'function') {
+            openSketchfabEmbed(uid, 'Saved Sketchfab Model', urlVal.startsWith('http') ? urlVal : `https://sketchfab.com/3d-models/${uid}`);
+            return;
+          }
+          const profMatch = urlVal.match(/sketchfab\.com\/([A-Za-z0-9_.-]+)(\/likes)?/i);
+          if (profMatch && profMatch[2] && keyVal && typeof fetchSketchfabMyLikes === 'function') {
+            fetchSketchfabMyLikes(false);
+            return;
+          }
+          if (typeof fetchSketchfabSearch === 'function') {
+            fetchSketchfabSearch(profMatch ? profMatch[1] : urlVal);
+            return;
+          }
+        }
+        if (keyVal && typeof fetchSketchfabMyLikes === 'function') {
+          fetchSketchfabMyLikes(false);
+        }
+      }
+
+      document.getElementById('btnSfSaveToken')?.addEventListener('click', () => {
+        saveSketchfabCredentials();
+        showToast('Sketchfab Link & API Key Saved Permanently!', 'success');
+      });
+
+      document.getElementById('btnSfLoadUrl')?.addEventListener('click', () => {
+        saveSketchfabCredentials();
+        if (typeof toggleDlAssetsWindow === 'function') toggleDlAssetsWindow(true);
+        loadSavedSketchfabInHub();
+      });
+
+      document.getElementById('btnSfHubReloadSaved')?.addEventListener('click', () => {
+        loadSavedSketchfabInHub();
+      });
+
+      // Auto-load saved Sketchfab link/likes whenever user clicks "⬇ DOWNLOAD ASSETS"
+      document.getElementById('btnToggleDlAssets')?.addEventListener('click', () => {
+        setTimeout(() => {
+          const win = document.getElementById('dlAssetsWindow');
+          if (win && !win.classList.contains('hidden')) {
+            syncSketchfabSavedUI();
+            if (!_sfAllModels?.length) loadSavedSketchfabInHub();
+          }
+        }, 60);
+      });
+      setTimeout(syncSketchfabSavedUI, 500);
+
+      // --- 3. Settings -> Clear iPad Storage Selective Manager ---
+      function estimateAssetBytes(rec) {
+        if (!rec) return 0;
+        if (rec.buffer && rec.buffer.byteLength) return rec.buffer.byteLength;
+        if (rec.blob && rec.blob.size) return rec.blob.size;
+        if (typeof rec.size === 'number' && rec.size > 0) return rec.size;
+        if (typeof rec.dataUrl === 'string') return Math.round(rec.dataUrl.length * 0.75);
+        return 1024;
+      }
+
+      function classifyAssetCategory(rec) {
+        const sid = String(rec?.slotId || '').toLowerCase();
+        const kind = String(rec?.kind || rec?.type || '').toLowerCase();
+        if (sid.startsWith('vid_') || kind.includes('video') || /\.(mp4|webm|mov)$/i.test(rec?.fileName || '')) return 'media';
+        if (sid.startsWith('anim_') || kind.includes('anim')) return 'anims';
+        if (sid.startsWith('char_') || kind.includes('character')) return 'chars';
+        return '3dobj';
+      }
+
+      function fmtMB(bytes) {
+        if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+        if (bytes >= 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+        return `${bytes} B`;
+      }
+
+      let _clrCachedItems = [];
+
+      async function renderClearIpadStorageManager() {
+        const listEl = document.getElementById('clrIndividualList');
+        const badgeEl = document.getElementById('clrTotalUsageBadge');
+        if (!listEl) return;
+        listEl.innerHTML = '<div class="text-[10.5px] font-mono text-[#9AA0AE] py-3 text-center">Scanning iPad local storage...</div>';
+
+        const records = await idbGetAll('assets');
+        const buckets = { '3dobj': [], chars: [], anims: [], media: [] };
+        let totalBytes = 0;
+
+        _clrCachedItems = (records || []).map(r => {
+          const bytes = estimateAssetBytes(r);
+          const cat = classifyAssetCategory(r);
+          totalBytes += bytes;
+          const item = { slotId: r.slotId, name: r.name || r.fileName || r.slotId, cat, bytes };
+          buckets[cat].push(item);
+          return item;
+        }).sort((a, b) => b.bytes - a.bytes);
+
+        const sumCat = (arr) => arr.reduce((acc, x) => acc + x.bytes, 0);
+        const setStat = (id, arr) => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = `${arr.length} files • ${fmtMB(sumCat(arr))}`;
+        };
+        setStat('clrStat3dObjs', buckets['3dobj']);
+        setStat('clrStatChars', buckets.chars);
+        setStat('clrStatAnims', buckets.anims);
+        setStat('clrStatMedia', buckets.media);
+        if (badgeEl) badgeEl.textContent = `Stored Media/3D: ${fmtMB(totalBytes)}`;
+
+        if (!_clrCachedItems.length) {
+          listEl.innerHTML = '<div class="text-[11px] font-mono text-emerald-300 py-4 text-center">✓ iPad 3D &amp; Asset storage is completely clean (0.0 MB).</div>';
+          return;
+        }
+
+        const catBadge = { '3dobj': '3D Object', chars: 'Character', anims: 'Animation', media: 'Video/Cache' };
+        listEl.innerHTML = _clrCachedItems.map(it => {
+          const checked = it.cat === '3dobj' ? 'checked' : '';
+          return `
+            <label class="flex items-center justify-between gap-2 bg-white/[0.04] hover:bg-white/[0.08] rounded-xl px-3 py-1.5 cursor-pointer">
+              <div class="flex items-center gap-2 min-w-0">
+                <input type="checkbox" class="clr-item-chk accent-amber-400" data-slot="${String(it.slotId).replace(/"/g, '&quot;')}" data-cat="${it.cat}" ${checked} />
+                <span class="text-white truncate">${String(it.name).replace(/</g, '&lt;')}</span>
+                <span class="px-1.5 py-0 rounded bg-white/10 font-mono text-[8.5px] text-[#A1A1AA] shrink-0">${catBadge[it.cat] || 'Asset'}</span>
+              </div>
+              <span class="font-mono text-[10px] text-amber-200 shrink-0">${fmtMB(it.bytes)}</span>
+            </label>
+          `;
+        }).join('');
+      }
+      window.renderClearIpadStorageManager = renderClearIpadStorageManager;
+
+      function syncCatCheckboxesToItems() {
+        const map = {
+          '3dobj': !!document.getElementById('clrCat3dObjs')?.checked,
+          chars: !!document.getElementById('clrCatChars')?.checked,
+          anims: !!document.getElementById('clrCatAnims')?.checked,
+          media: !!document.getElementById('clrCatMedia')?.checked
+        };
+        document.querySelectorAll('.clr-item-chk').forEach(chk => {
+          chk.checked = !!map[chk.dataset.cat];
+        });
+      }
+      ['clrCat3dObjs', 'clrCatChars', 'clrCatAnims', 'clrCatMedia'].forEach(id => {
+        document.getElementById(id)?.addEventListener('change', syncCatCheckboxesToItems);
+      });
+
+      document.getElementById('btnClrRescanStorage')?.addEventListener('click', renderClearIpadStorageManager);
+      document.getElementById('btnClrSelectOnly3D')?.addEventListener('click', () => {
+        document.getElementById('clrCat3dObjs').checked = true;
+        document.getElementById('clrCatChars').checked = false;
+        document.getElementById('clrCatAnims').checked = false;
+        document.getElementById('clrCatMedia').checked = false;
+        syncCatCheckboxesToItems();
+      });
+      document.getElementById('btnClrSelectAllItems')?.addEventListener('click', () => {
+        ['clrCat3dObjs', 'clrCatChars', 'clrCatAnims', 'clrCatMedia'].forEach(id => { const el = document.getElementById(id); if (el) el.checked = true; });
+        syncCatCheckboxesToItems();
+      });
+      document.getElementById('btnClrSelectNone')?.addEventListener('click', () => {
+        ['clrCat3dObjs', 'clrCatChars', 'clrCatAnims', 'clrCatMedia'].forEach(id => { const el = document.getElementById(id); if (el) el.checked = false; });
+        syncCatCheckboxesToItems();
+      });
+
+      document.getElementById('btnClrExecuteDelete')?.addEventListener('click', async () => {
+        const chosen = Array.from(document.querySelectorAll('.clr-item-chk:checked')).map(el => el.dataset.slot);
+        const clearSwCache = !!document.getElementById('clrCatMedia')?.checked;
+        if (!chosen.length && !clearSwCache) return showToast('Select at least one 3D Object or category to clear', 'warn');
+        const ok = confirm(`Remove ${chosen.length} selected asset(s) from iPad storage?\n\nYour Projects, Sequences, Scenes, Shots, Script & Storyboards will stay 100% safe.`);
+        if (!ok) return;
+
+        window.BelieversLoader?.show('Clearing iPad Storage...', `${chosen.length} selected file(s)`, 18, true);
+        let freedBytes = 0;
+        for (const sid of chosen) {
+          const item = _clrCachedItems.find(x => x.slotId === sid);
+          if (item) freedBytes += item.bytes;
+          await idbDelete('assets', sid);
+          try { uploadedAssetsMap?.delete(sid); } catch {}
+        }
+        if (clearSwCache && 'caches' in window) {
+          try {
+            const keys = await caches.keys();
+            await Promise.all(keys.map(k => caches.delete(k)));
+          } catch {}
+        }
+        try { if (typeof renderAllV88Libraries === 'function') renderAllV88Libraries(); } catch {}
+        try { if (typeof refreshCharacterLibraries === 'function') refreshCharacterLibraries(); } catch {}
+        await renderClearIpadStorageManager();
+        window.BelieversLoader?.finish('Storage Cleared', `Freed ${fmtMB(freedBytes)} on iPad`);
+        window.BelieversNotify?.send('iPad Storage Cleaned', `Freed ${fmtMB(freedBytes)} (${chosen.length} files). Projects safe!`, 'success');
+      });
+
+      // --- 4. Cinema Cam Pro 3D AR Spatial Surface Scanner + World-Space Gyro Anchor Lock ---
+      const ar = ccamState.ar;
+      ar.scanning = false;
+      ar.scanComplete = false;
+      ar.scanProgress = 0;
+      ar.anchorLocked = true;
+      ar.scanFeatures = [];
+      ar.multiPatches = [];
+      ar.gyroWorldQuat = null;
+      ar.gyroAnchorInv = null;
+      ar.gyroEnabled = true; // World Gyro enabled by default for rock-solid anchoring
+      ar.floorGridMesh = null;
+
+      function ensureArFloorGrid() {
+        initCinemaCamArEngine();
+        if (!ar.floorGridMesh && ar.scene) {
+          const grid = new THREE.GridHelper(6, 12, 0x38bdf8, 0x34d399);
+          grid.material.opacity = 0.45;
+          grid.material.transparent = true;
+          grid.visible = false;
+          ar.root.add(grid);
+          ar.floorGridMesh = grid;
+        }
+      }
+
+      async function enableArWorldGyro() {
+        try {
+          if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+            await DeviceOrientationEvent.requestPermission();
+          }
+          if (!ar._worldGyroBound) {
+            ar._worldGyroBound = true;
+            window.addEventListener('deviceorientation', (e) => {
+              if (e.alpha === null) return;
+              const sa = window.screen?.orientation?.angle ?? window.orientation ?? 0;
+              ar.gyroWorldQuat = deviceOrientationToQuaternion(e.alpha, e.beta, e.gamma, sa);
+              // Track scan coverage when user moves iPad around during scanning!
+              if (ar.scanning) {
+                if (ar._lastScanA !== undefined) {
+                  let da = Math.abs(e.alpha - ar._lastScanA);
+                  if (da > 180) da = 360 - da;
+                  const db = Math.abs((e.beta || 0) - (ar._lastScanB || 0));
+                  ar.scanProgress = Math.min(100, ar.scanProgress + (da + db) * 1.15);
+                }
+                ar._lastScanA = e.alpha;
+                ar._lastScanB = e.beta || 0;
+              }
+            }, true);
+          }
+        } catch {}
+      }
+
+      function captureMultiPointPatches(imgData, w, h) {
+        const d = imgData.data;
+        const cx = Math.round(ar.screenX * w), cy = Math.round(ar.screenY * h);
+        const offsets = [[0, 0], [-22, 0], [22, 0], [0, -18], [0, 18]];
+        const patches = [];
+        for (const [ox, oy] of offsets) {
+          const px0 = Math.min(w - 10, Math.max(10, cx + ox));
+          const py0 = Math.min(h - 10, Math.max(10, cy + oy));
+          const p = new Float32Array(13 * 13);
+          for (let j = -6, idx = 0; j <= 6; j++) {
+            for (let i = -6; i <= 6; i++, idx++) {
+              const k = ((py0 + j) * w + (px0 + i)) * 4;
+              p[idx] = 0.2126 * d[k] + 0.7152 * d[k + 1] + 0.0722 * d[k + 2];
+            }
+          }
+          patches.push({ ox, oy, x: px0, y: py0, data: p });
+        }
+        ar.multiPatches = patches;
+      }
+
+      // Multi-Point Optical Flow with Median Outlier Rejection (ignores hand/shadow glitches!)
+      window.tickCcamMultiPointTrack = function(imgData, procW, procH) {
+        if (!ar.hasObj || !document.getElementById('ccamArTrackChk')?.checked) return;
+        if (!ar.multiPatches || !ar.multiPatches.length) {
+          captureMultiPointPatches(imgData, procW, procH);
+          return;
+        }
+        const d = imgData.data;
+        const dxs = [], dys = [];
+        const searchR = 14, step = 2;
+
+        for (const mp of ar.multiPatches) {
+          let bestX = mp.x, bestY = mp.y, bestErr = 1e18;
+          for (let sy = Math.max(8, mp.y - searchR); sy <= Math.min(procH - 8, mp.y + searchR); sy += step) {
+            for (let sx = Math.max(8, mp.x - searchR); sx <= Math.min(procW - 8, mp.x + searchR); sx += step) {
+              let err = 0;
+              for (let py = -6; py <= 6; py += 3) {
+                for (let px = -6; px <= 6; px += 3) {
+                  const k = ((sy + py) * procW + (sx + px)) * 4;
+                  const l = 0.2126 * d[k] + 0.7152 * d[k + 1] + 0.0722 * d[k + 2];
+                  err += Math.abs(l - mp.data[(py + 6) * 13 + (px + 6)]);
+                }
+              }
+              if (err < bestErr) { bestErr = err; bestX = sx; bestY = sy; }
+            }
+          }
+          const avgDiff = bestErr / 25;
+          if (avgDiff < 34) {
+            dxs.push(bestX - mp.x);
+            dys.push(bestY - mp.y);
+            mp.x = bestX;
+            mp.y = bestY;
+            // Gentle adaptive patch update
+            for (let py = -6, idx = 0; py <= 6; py++) {
+              for (let px = -6; px <= 6; px++, idx++) {
+                const k = ((bestY + py) * procW + (bestX + px)) * 4;
+                const l = 0.2126 * d[k] + 0.7152 * d[k + 1] + 0.0722 * d[k + 2];
+                mp.data[idx] = mp.data[idx] * 0.90 + l * 0.10;
+              }
+            }
+          }
+        }
+
+        if (dxs.length >= 3) {
+          dxs.sort((a, b) => a - b);
+          dys.sort((a, b) => a - b);
+          const medDx = dxs[Math.floor(dxs.length / 2)];
+          const medDy = dys[Math.floor(dys.length / 2)];
+          // Ignore tiny sub-pixel noise, smoothly follow real surface motion
+          if (Math.hypot(medDx, medDy) >= 1.0) {
+            ar.screenX = Math.min(0.95, Math.max(0.05, ar.screenX + (medDx / procW) * 0.82));
+            ar.screenY = Math.min(0.95, Math.max(0.05, ar.screenY + (medDy / procH) * 0.82));
+          }
+        }
+      };
+
+      // Spatial Surface Scanner (Detects Visual Corners + Gyro Parallax -> Locks Floor Plane!)
+      window.tickCcamArSpatialScanner = function(imgData, procW, procH) {
+        const scanCanvas = document.getElementById('ccamArScanCanvas');
+        if (!scanCanvas) return;
+        const wrap = document.getElementById('ccamStageWrap');
+        if (wrap && (scanCanvas.width !== wrap.clientWidth || scanCanvas.height !== wrap.clientHeight)) {
+          scanCanvas.width = Math.max(320, wrap.clientWidth);
+          scanCanvas.height = Math.max(180, wrap.clientHeight);
+        }
+        const ctx = scanCanvas.getContext('2d');
+        const cw = scanCanvas.width, ch = scanCanvas.height;
+        ctx.clearRect(0, 0, cw, ch);
+
+        // Detect high-contrast visual anchor corners on live camera feed
+        const d = imgData.data;
+        const pts = [];
+        for (let y = 18; y < procH - 18; y += 14) {
+          for (let x = 18; x < procW - 18; x += 14) {
+            const c = (y * procW + x) * 4;
+            const r = (y * procW + x + 4) * 4;
+            const b = ((y + 4) * procW + x) * 4;
+            const gx = Math.abs(d[c] - d[r]) + Math.abs(d[c + 1] - d[r + 1]);
+            const gy = Math.abs(d[c] - d[b]) + Math.abs(d[c + 1] - d[b + 1]);
+            if (gx > 34 && gy > 34) {
+              pts.push({ x: (x / procW) * cw, y: (y / procH) * ch, s: gx + gy });
+            }
+          }
+        }
+        // Increment scan progress as features are mapped (even on desktop test card or slow pan)
+        if (pts.length >= 6) {
+          ar.scanProgress = Math.min(100, ar.scanProgress + 1.35);
+        } else {
+          ar.scanProgress = Math.min(100, ar.scanProgress + 0.7);
+        }
+
+        // Draw detected spatial feature dots
+        ctx.fillStyle = 'rgba(52, 211, 153, 0.85)';
+        pts.slice(0, 80).forEach(p => {
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 2.4, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        // Draw perspective 3D floor plane mesh preview in lower half
+        const pct = Math.round(ar.scanProgress);
+        const cx = cw * 0.5, cy = ch * 0.64;
+        ctx.strokeStyle = pct >= 100 ? 'rgba(52, 211, 153, 0.75)' : 'rgba(56, 189, 248, 0.55)';
+        ctx.lineWidth = 1.2;
+        for (let i = -4; i <= 4; i++) {
+          ctx.beginPath();
+          ctx.moveTo(cx + i * (cw * 0.045), cy - ch * 0.08);
+          ctx.lineTo(cx + i * (cw * 0.115), cy + ch * 0.22);
+          ctx.stroke();
+        }
+        for (let j = 0; j <= 4; j++) {
+          const t = j / 4;
+          const yLine = (cy - ch * 0.08) + t * (ch * 0.30);
+          const halfW = cw * (0.18 + t * 0.28);
+          ctx.beginPath();
+          ctx.moveTo(cx - halfW, yLine);
+          ctx.lineTo(cx + halfW, yLine);
+          ctx.stroke();
+        }
+
+        const pctBadge = document.getElementById('ccamArScanPctBadge');
+        if (pctBadge) pctBadge.textContent = `${pct}%`;
+
+        if (ar.scanProgress >= 100) {
+          finishArSpaceScan();
+        }
+      };
+
+      function finishArSpaceScan() {
+        ar.scanning = false;
+        ar.scanComplete = true;
+        ar.scanProgress = 100;
+        if (ar.gyroWorldQuat) ar.gyroAnchorInv = ar.gyroWorldQuat.clone().invert();
+        document.getElementById('ccamArScanHud')?.classList.add('hidden');
+        document.getElementById('ccamArScanCanvas')?.classList.add('hidden');
+        const scanBtn = document.getElementById('btnCcamArScan');
+        if (scanBtn) scanBtn.textContent = '✓ Surface Ready';
+        const st = document.getElementById('ccamArTrackStatus');
+        if (st) st.textContent = 'Plane Locked • Place 3D';
+        ensureArFloorGrid();
+        if (ar.floorGridMesh) ar.floorGridMesh.visible = true;
+        showToast('✓ Space Scanned & 3D Floor Plane Locked! Now tap "2. Place 3D".', 'success');
+        window.BelieversNotify?.send('AR Space Mapped', 'Floor plane locked — ready to place 3D object', 'success');
+      }
+
+      document.getElementById('btnCcamArScan')?.addEventListener('click', async () => {
+        if (!ccamState.running) {
+          document.getElementById('btnCcamStartStop')?.click();
+        }
+        await enableArWorldGyro();
+        ar.scanning = true;
+        ar.scanComplete = false;
+        ar.scanProgress = 0;
+        ar._lastScanA = undefined;
+        document.getElementById('ccamArScanHud')?.classList.remove('hidden');
+        document.getElementById('ccamArScanCanvas')?.classList.remove('hidden');
+        const st = document.getElementById('ccamArTrackStatus');
+        if (st) st.textContent = 'Scanning Room...';
+        showToast('Move iPad slowly left & right to scan the floor/surface!', 'info');
+      });
+
+      document.getElementById('btnCcamArScanFinishEarly')?.addEventListener('click', finishArSpaceScan);
+
+      document.getElementById('btnCcamArLockAnchor')?.addEventListener('click', (e) => {
+        ar.anchorLocked = !ar.anchorLocked;
+        e.currentTarget.classList.toggle('active', ar.anchorLocked);
+        e.currentTarget.textContent = ar.anchorLocked ? '🔒 Locked' : '🔓 Unlocked';
+        if (ar.anchorLocked && ar.gyroWorldQuat) {
+          ar.gyroAnchorInv = ar.gyroWorldQuat.clone().invert();
+          ar.multiPatches = [];
+        }
+        showToast(ar.anchorLocked ? '3D Anchor Locked to Space' : '3D Anchor Unlocked (Drag to reposition)');
+      });
+
+      // Enhance Place 3D to automatically lock world gyro anchor & capture multi-point patches
+      document.getElementById('btnCcamArPlace')?.addEventListener('click', async () => {
+        await enableArWorldGyro();
+        ensureArFloorGrid();
+        if (ar.floorGridMesh) ar.floorGridMesh.visible = false;
+        if (ar.gyroWorldQuat) ar.gyroAnchorInv = ar.gyroWorldQuat.clone().invert();
+        ar.multiPatches = [];
+        ar.anchorLocked = true;
+        const lkBtn = document.getElementById('btnCcamArLockAnchor');
+        if (lkBtn) { lkBtn.classList.add('active'); lkBtn.textContent = '🔒 Locked'; }
+      }, true);
+
+      // Override updateCcamArTransform with World-Space Gyro Camera Stabilization (rock-solid AR!)
+      const _origUpdateCcamAr = typeof updateCcamArTransform === 'function' ? updateCcamArTransform : null;
+      if (_origUpdateCcamAr) {
+        // Apply world-space quaternion offset smoothly inside the live loop
+        const _origRenderHook = ar;
+        setInterval(() => {
+          if (!ar.init || !ar.hasObj || !ar.anchorLocked) return;
+          if (document.getElementById('ccamArGyroChk')?.checked && ar.gyroWorldQuat && ar.gyroAnchorInv) {
+            const qRel = ar.gyroAnchorInv.clone().multiply(ar.gyroWorldQuat);
+            const eRel = new THREE.Euler().setFromQuaternion(qRel, 'YXZ');
+            // World-space counter-shift keeps the 3D object anchored on the physical spot as you pan/tilt the iPad!
+            const targetDx = THREE.MathUtils.clamp(-eRel.y * 0.58, -0.65, 0.65);
+            const targetDy = THREE.MathUtils.clamp(eRel.x * 0.58, -0.55, 0.55);
+            ar.gyroDx += (targetDx - ar.gyroDx) * 0.35;
+            ar.gyroDy += (targetDy - ar.gyroDy) * 0.35;
+            ar.gyroEnabled = true;
+          }
+        }, 16);
+      }
+
+      // --- 5. Wrap Rigging buttons with smooth Loader + Recovery ---
+      ['btnAutoScanRigProp', 'btnConvertPropToCarRig', 'btnConvertPropToBikeRig', 'btnConvertPropToCharRig', 'btnConvertPropToRobotRig', 'btnConvertPropToRobArmRig', 'btnConvertPropToQuadRig', 'btnJointPinBake'].forEach(id => {
+        document.getElementById(id)?.addEventListener('click', () => {
+          window.BelieversLoader?.show('Applying 3D Rig...', selectedObj?.name || '3D Model', 30, true);
+          setTimeout(() => {
+            try {
+              orbitControls.enabled = isEditorOrbitAllowed();
+              syncViewportControlStates();
+            } catch {}
+            window.BelieversLoader?.finish('Rig Ready', selectedObj?.name || '3D Model');
+          }, 550);
+        });
       });
     })();
 

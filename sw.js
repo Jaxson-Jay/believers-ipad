@@ -1,4 +1,4 @@
-const CACHE_NAME = 'believers-studio-v3';
+const CACHE_NAME = 'believers-studio-v4';
 const CORE_ASSETS = ['./', './index.html', './manifest.json', './icon.svg', './believers-logo.png'];
 
 self.addEventListener('install', (event) => {

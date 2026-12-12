@@ -17,7 +17,7 @@ targets:
       properties:
         CFBundleDisplayName: Believers
         CFBundleShortVersionString: "1.0"
-        CFBundleVersion: "3"
+        CFBundleVersion: "4"
         LSRequiresIPhoneOS: true
         UIDeviceFamily:
           - 1
