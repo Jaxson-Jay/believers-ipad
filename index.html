@@ -688,7 +688,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      background: rgba(8, 8, 11, 0.34);
+      background: rgba(8, 8, 11, 0.22);
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.18s ease;
@@ -698,43 +698,72 @@
       opacity: 1;
       pointer-events: auto;
     }
+    /* Pure Floating Circular Ring — NO Square Box / Card Behind It */
     .bp-loader-card {
-      min-width: 224px;
-      max-width: 310px;
-      padding: 20px 24px;
-      border-radius: 24px;
-      background: rgba(24, 25, 30, 0.84);
-      backdrop-filter: blur(36px) saturate(135%);
-      -webkit-backdrop-filter: blur(36px) saturate(135%);
-      border: 0.5px solid rgba(255, 255, 255, 0.12);
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.62), inset 0 0.5px 0 rgba(255, 255, 255, 0.16);
+      padding: 0;
+      background: transparent !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      border: none !important;
+      box-shadow: none !important;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       text-align: center;
-      transform: scale(0.95);
-      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: scale(0.92);
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
     }
     #believersLoaderOverlay.active .bp-loader-card {
       transform: scale(1);
     }
     .bp-ring-wrap {
       position: relative;
-      width: 78px;
-      height: 78px;
+      width: 82px;
+      height: 82px;
+      border-radius: 999px;
       display: flex;
       align-items: center;
       justify-content: center;
+      background: rgba(14, 15, 19, 0.56);
+      box-shadow: 0 0 28px rgba(0, 0, 0, 0.65), 0 0 18px rgba(255, 255, 255, 0.08);
     }
     .bp-ring-spin {
       position: absolute;
       inset: -4px;
       border-radius: 999px;
-      border: 2px solid transparent;
-      border-top-color: rgba(255, 255, 255, 0.72);
-      border-right-color: rgba(255, 255, 255, 0.18);
-      animation: bpSpin 1.05s linear infinite;
+      border: 2.5px solid transparent;
+      border-top-color: rgba(255, 255, 255, 0.92);
+      border-right-color: rgba(56, 189, 248, 0.45);
+      animation: bpSpin 0.95s linear infinite;
+    }
+    #bpLoaderTitle, #bpLoaderFile {
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
+    }
+    /* Animated Motion Sync iPad Icon (Plays Continuously to Show Tilt/Pan Motion) */
+    @keyframes bpIpadTiltAnim {
+      0%, 100% { transform: perspective(60px) rotateY(-16deg) rotateX(6deg) scale(1); }
+      25% { transform: perspective(60px) rotateY(16deg) rotateX(10deg) scale(1.03); }
+      50% { transform: perspective(60px) rotateY(12deg) rotateX(-12deg) scale(1); }
+      75% { transform: perspective(60px) rotateY(-14deg) rotateX(-8deg) scale(1.03); }
+    }
+    @keyframes bpMotionArcPulse {
+      0%, 100% { opacity: 0.35; }
+      50% { opacity: 1; }
+    }
+    .bp-motion-icon-svg {
+      width: 22px;
+      height: 18px;
+      display: inline-block;
+      flex-shrink: 0;
+      overflow: visible;
+    }
+    .bp-motion-ipad-body {
+      transform-origin: 12px 10px;
+      animation: bpIpadTiltAnim 2.4s ease-in-out infinite;
+    }
+    .bp-motion-arc {
+      animation: bpMotionArcPulse 1.6s ease-in-out infinite;
     }
     @keyframes bpSpin {
       from { transform: rotate(0deg); }
@@ -2289,7 +2318,41 @@
                 </div>
                 <div class="grid grid-cols-2 gap-1">
                   <button id="btnVcamOpenPhoneLink" class="px-2 py-1 rounded-lg ios-primary-btn text-[9.5px]">🔗 Phone Link &amp; QR</button>
-                  <button id="btnVcamDirectGyro" class="tool-btn py-1 text-[9.5px] text-white" title="Move this iPad/Phone directly to steer 3D Camera">🧭 This Device</button>
+                  <button id="btnVcamDirectGyro" class="tool-btn py-1 px-1.5 text-[9.5px] text-white flex items-center justify-center gap-1.5" title="Sync with iPad Internal Gyroscope & Accelerometer">
+                    <svg viewBox="0 0 24 20" class="bp-motion-icon-svg stroke-current fill-none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path class="bp-motion-arc" d="M2.5 6.5a7.5 7.5 0 0 0 0 7" stroke="#38bdf8" stroke-width="1.4"/>
+                      <path class="bp-motion-arc" d="M21.5 6.5a7.5 7.5 0 0 1 0 7" stroke="#38bdf8" stroke-width="1.4"/>
+                      <g class="bp-motion-ipad-body">
+                        <rect x="5.5" y="4" width="13" height="12" rx="2.2" fill="rgba(255,255,255,0.10)" stroke="currentColor"/>
+                        <circle cx="12" cy="10" r="1.4" fill="#34d399" stroke="none"/>
+                      </g>
+                    </svg>
+                    <span class="font-semibold">Sync iPad</span>
+                  </button>
+                </div>
+                <!-- Dedicated "Sync with iPad" Calibration & Axis Panel -->
+                <div id="vcamIpadSyncBox" class="hidden bg-black/40 rounded-xl p-2 space-y-1.5 text-[9.5px]" style="box-shadow: inset 0 0 0 0.5px rgba(56,189,248,0.28);">
+                  <div class="flex items-center justify-between gap-1">
+                    <div class="flex items-center gap-1.5 min-w-0">
+                      <svg viewBox="0 0 24 20" class="bp-motion-icon-svg stroke-sky-300 fill-none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path class="bp-motion-arc" d="M2.5 6.5a7.5 7.5 0 0 0 0 7" stroke="#34d399" stroke-width="1.4"/>
+                        <path class="bp-motion-arc" d="M21.5 6.5a7.5 7.5 0 0 1 0 7" stroke="#34d399" stroke-width="1.4"/>
+                        <g class="bp-motion-ipad-body"><rect x="5.5" y="4" width="13" height="12" rx="2.2" fill="rgba(56,189,248,0.16)"/><circle cx="12" cy="10" r="1.4" fill="#fff" stroke="none"/></g>
+                      </svg>
+                      <span class="font-bold text-white truncate">Sync with iPad</span>
+                    </div>
+                    <span id="vcamIpadOrientBadge" class="px-1.5 py-0 rounded bg-white/10 font-mono text-[8px] text-emerald-300">Ready</span>
+                  </div>
+                  <div id="vcamIpadSyncSub" class="text-[8.5px] text-[#A1A1AA] leading-snug">Hold iPad comfortably, then tap Start Sync to calibrate internal Gyroscope &amp; match axes.</div>
+                  <div class="grid grid-cols-3 gap-1">
+                    <button id="btnVcamStartIpadCalib" class="col-span-2 py-1 px-2 rounded-lg ios-primary-btn text-[9px]">▶ Sync with iPad</button>
+                    <button id="btnVcamStopIpadSync" class="tool-btn py-1 text-[9px] text-red-300">Stop</button>
+                  </div>
+                  <div class="flex items-center justify-between gap-1 pt-0.5 text-[8.5px] font-mono">
+                    <label class="flex items-center gap-1 text-[#CFD4DF] cursor-pointer" title="Swap Up/Down & Left/Right if needed"><input id="vcamSwapAxesChk" type="checkbox" class="accent-sky-400" />Swap X/Y</label>
+                    <label class="flex items-center gap-1 text-[#CFD4DF] cursor-pointer" title="Invert Up/Down Tilt"><input id="vcamInvPitchChk" type="checkbox" class="accent-sky-400" />Flip Tilt</label>
+                    <label class="flex items-center gap-1 text-[#CFD4DF] cursor-pointer" title="Invert Left/Right Pan"><input id="vcamInvYawChk" type="checkbox" class="accent-sky-400" />Flip Pan</label>
+                  </div>
                 </div>
                 <div id="vcamLinkBox" class="hidden bg-black/35 rounded-xl p-2 space-y-1.5 text-[9.5px]">
                   <div class="flex items-center gap-2">
@@ -3859,7 +3922,7 @@
               <div>
                 <div class="text-[10px] font-mono uppercase tracking-[0.22em] text-[#A1A1AA]">Official Studio Edition</div>
                 <h3 class="text-lg font-bold tracking-[0.12em] text-white uppercase mt-0.5">BELIEVERS PRODUCTION</h3>
-                <div class="text-xs font-mono text-[#D4D4D8] mt-0.5">Believers Studio • iPad Air 5 Pro Edition (v1.0 Build 3)</div>
+                <div class="text-xs font-mono text-[#D4D4D8] mt-0.5">Believers Studio • iPad Air 5 Pro Edition (v1.0 Build 5)</div>
               </div>
             </div>
             <div class="flex flex-wrap items-center gap-2">
@@ -21611,6 +21674,7 @@ This time, nobody walks away empty-handed.`;
       _sfIsLikesMode = false;
       _sfNextLikesUrl = '';
       if (statusEl) statusEl.textContent = `Searching Sketchfab for "${query}"...`;
+      window.BelieversLoader?.show('Loading Sketchfab...', query, 22, true);
       try {
         const resp = await fetch(`https://api.sketchfab.com/v3/search?type=models&downloadable=true&count=24&q=${encodeURIComponent(query)}`);
         if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
@@ -21618,7 +21682,9 @@ This time, nobody walks away empty-handed.`;
         _sfAllModels = data.results || [];
         _sfNextLikesUrl = data.next || '';
         renderSketchfabResults(_sfAllModels, `Found ${_sfAllModels.length} downloadable models for "${query}"`);
+        window.BelieversLoader?.finish('Models Loaded', `${_sfAllModels.length} results`);
       } catch (err) {
+        window.BelieversLoader?.finish('Offline', 'Check internet');
         if (statusEl) statusEl.textContent = 'Could not reach Sketchfab API (check internet). Click ↗ to open Sketchfab in browser.';
       }
     }
@@ -21724,6 +21790,20 @@ This time, nobody walks away empty-handed.`;
       document.getElementById('sfPopSubInfo').textContent = sub;
       document.getElementById('sfPopProgressBar').style.width = `${THREE.MathUtils.clamp(progress, 0, 100)}%`;
 
+      // Mirror download / loading progress onto the clean floating circular ring loader!
+      if (!ready && !showFallback && progress > 0 && progress < 100) {
+        if (!document.getElementById('believersLoaderOverlay')?.classList.contains('active')) {
+          window.BelieversLoader?.show(status || 'Downloading 3D Model...', name || 'Sketchfab', progress, false);
+        } else {
+          window.BelieversLoader?.update(progress, status || 'Downloading 3D Model...', name || 'Sketchfab');
+        }
+      } else if (ready) {
+        window.BelieversLoader?.finish('3D Model Ready', name || 'Sketchfab');
+        window.BelieversNotify?.send('3D Model Loaded', `${name || '3D Model'} ready on studio`, 'success');
+      } else if (showFallback) {
+        window.BelieversLoader?.finish('Action Needed', name || 'Sketchfab');
+      }
+
       const autoMain = document.getElementById('sfAutoPlaceChk');
       const autoPop = document.getElementById('sfPopAutoPlaceChk');
       if (autoMain && autoPop) autoPop.checked = autoMain.checked;
@@ -21753,6 +21833,8 @@ This time, nobody walks away empty-handed.`;
 
     async function place3DBundleOntoStage(bundle, opts = {}) {
       const { buffer, ext, extTextures, modelFile, mtlText } = bundle;
+      const _bpName = (opts.customName || modelFile?.name || '3D Model');
+      window.BelieversLoader?.show('Loading 3D Object...', _bpName, 25, true);
       const sliderSize = +(opts.targetSize || document.getElementById('sfPopScaleSlider')?.value || 2.0);
       const placePos = opts.placePos || document.getElementById('sfPopPlacePos')?.value || 'center';
       const overrideSel = opts.rigOverride || document.getElementById('sfPopRigOverrideSel')?.value || 'auto';
@@ -23107,10 +23189,33 @@ This time, nobody walks away empty-handed.`;
       return q;
     }
 
+    function detectTrueIpadScreenAngle(betaDeg, gammaDeg, explicitAngle = null) {
+      // 1. Respect explicit remote phone angle if non-zero
+      if (explicitAngle !== null && explicitAngle !== undefined && explicitAngle !== 0) {
+        return explicitAngle === 270 ? -90 : explicitAngle;
+      }
+      // 2. If calibrated angle exists for this device, use it!
+      if (explicitAngle === null && vcamState.calibratedScreenAng !== undefined && vcamState.calibratedScreenAng !== null) {
+        return vcamState.calibratedScreenAng;
+      }
+      // 3. On iPadOS WKWebView, window.orientation is often 90/-90 even when screen.orientation.angle is 0!
+      const winAng = typeof window.orientation === 'number' ? window.orientation : null;
+      const scrApiAng = typeof window.screen?.orientation?.angle === 'number' ? window.screen.orientation.angle : null;
+      const isLandscape = window.innerWidth > window.innerHeight;
+      if (winAng === 90 || winAng === -90) return winAng;
+      if (scrApiAng === 90) return 90;
+      if (scrApiAng === 270 || scrApiAng === -90) return -90;
+      // 4. Physical IMU fallback for iPad Air 5 Landscape (fixes Up/Down <-> Left/Right swap!)
+      if (isLandscape) {
+        return (gammaDeg || 0) <= 0 ? 90 : -90;
+      }
+      return (betaDeg || 0) < -45 ? 180 : 0;
+    }
+
     function applyIncomingGyroOrientation(alpha, beta, gamma, moveDx = 0, moveDz = 0, remoteScreenAng = null, phoneGain = 1.0) {
       const camObj = (selectedObj?.userData?.type === 'camera' ? selectedObj : activeVirtualCam);
       if (!camObj) return;
-      const scrAng = remoteScreenAng !== null ? remoteScreenAng : (window.screen?.orientation?.angle ?? window.orientation ?? 0);
+      const scrAng = detectTrueIpadScreenAngle(beta, gamma, remoteScreenAng);
       const qDevice = deviceOrientationToQuaternion(alpha, beta, gamma, scrAng);
 
       if (vcamState.zeroAlpha === null || !vcamState.zeroQuatInv) {
@@ -23120,20 +23225,27 @@ This time, nobody walks away empty-handed.`;
         vcamState.baseEuler = new THREE.Euler().setFromQuaternion(camObj.quaternion, 'YXZ');
       }
 
-      // Compute clean relative rotation quaternion (eliminates 0°/360° jumps & 90° gimbal flip!)
+      // Compute clean relative rotation quaternion (eliminates 0°/360° jumps & Landscape axis swap!)
       const qRel = vcamState.zeroQuatInv.clone().multiply(qDevice);
       const relE = new THREE.Euler().setFromQuaternion(qRel, 'YXZ');
 
       const s = (vcamState.sens || 1.0) * (phoneGain || 1.0);
       const deadzone = 0.0025;
-      const rY = Math.abs(relE.y) > deadzone ? relE.y * s : 0;
-      const rX = Math.abs(relE.x) > deadzone ? relE.x * s : 0;
-      const rZ = Math.abs(relE.z) > deadzone ? relE.z * s : 0;
+      let dYaw = Math.abs(relE.y) > deadzone ? relE.y * s : 0;
+      let dPitch = Math.abs(relE.x) > deadzone ? relE.x * s : 0;
+      let dRoll = Math.abs(relE.z) > deadzone ? relE.z * s : 0;
+
+      // Optional user manual axis override toggles inside Sync with iPad box
+      if (document.getElementById('vcamSwapAxesChk')?.checked) {
+        const tmp = dYaw; dYaw = dPitch; dPitch = tmp;
+      }
+      if (document.getElementById('vcamInvPitchChk')?.checked) dPitch = -dPitch;
+      if (document.getElementById('vcamInvYawChk')?.checked) dYaw = -dYaw;
 
       const tgtE = new THREE.Euler(
-        THREE.MathUtils.clamp(vcamState.baseEuler.x + (vcamState.tiltOn ? rX : 0), -1.48, 1.48),
-        vcamState.baseEuler.y + (vcamState.panOn ? rY : 0),
-        vcamState.baseEuler.z + (vcamState.rollOn ? rZ : 0),
+        THREE.MathUtils.clamp(vcamState.baseEuler.x + (vcamState.tiltOn ? dPitch : 0), -1.48, 1.48),
+        vcamState.baseEuler.y + (vcamState.panOn ? dYaw : 0),
+        vcamState.baseEuler.z + (vcamState.rollOn ? dRoll : 0),
         'YXZ'
       );
       const qTarget = new THREE.Quaternion().setFromEuler(tgtE);
@@ -23155,33 +23267,144 @@ This time, nobody walks away empty-handed.`;
       try { vcamState.conn?.close(); vcamState.peer?.destroy(); } catch {}
       vcamState.peer = null; vcamState.conn = null; vcamState.mode = 'off';
       vcamState.zeroAlpha = null;
+      vcamState.zeroQuatInv = null;
+      vcamState.calibratedScreenAng = null;
       document.getElementById('vcamLinkBox')?.classList.add('hidden');
       document.getElementById('btnVcamDirectGyro')?.classList.remove('active');
+      const bdg = document.getElementById('vcamIpadOrientBadge');
+      if (bdg) bdg.textContent = 'Ready';
       updateVcamStatusBadge('OFF', false);
     }
 
     function _onDirectDeviceOrient(e) {
       if (vcamState.mode !== 'direct' || e.alpha === null) return;
-      applyIncomingGyroOrientation(e.alpha || 0, e.beta || 0, e.gamma || 0);
+      applyIncomingGyroOrientation(e.alpha || 0, e.beta || 0, e.gamma || 0, 0, 0, null, 1.0);
     }
 
-    document.getElementById('btnVcamDirectGyro')?.addEventListener('click', async () => {
-      if (vcamState.mode === 'direct') { stopAllVcamSync(); showToast('Direct Device Gyro OFF'); return; }
+    async function runIpadGyroCalibrationAndSync() {
       stopAllVcamSync();
+      const box = document.getElementById('vcamIpadSyncBox');
+      const subEl = document.getElementById('vcamIpadSyncSub');
+      const orientBadge = document.getElementById('vcamIpadOrientBadge');
+      box?.classList.remove('hidden');
+
       try {
         if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
           const perm = await DeviceOrientationEvent.requestPermission();
-          if (perm !== 'granted') return showToast('Gyroscope permission denied on device', 'warn');
+          if (perm !== 'granted') return showToast('Gyroscope permission denied on iPad', 'warn');
         }
+        if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
+          try { await DeviceMotionEvent.requestPermission(); } catch {}
+        }
+
+        // Launch clean floating circular loader ring while collecting internal iPad IMU samples!
+        window.BelieversLoader?.show('Syncing with iPad...', 'Reading iPad Gyroscope & Accelerometer...', 10, false);
+        if (subEl) subEl.textContent = 'Hold iPad steady for 1 second — calibrating internal gyroscope axes...';
+        if (orientBadge) orientBadge.textContent = 'Calibrating...';
+
+        const orientSamples = [];
+        const gravSamples = [];
+        const onCalOrient = (e) => {
+          if (e.alpha !== null) orientSamples.push({ a: e.alpha || 0, b: e.beta || 0, g: e.gamma || 0 });
+        };
+        const onCalMotion = (e) => {
+          const ag = e.accelerationIncludingGravity;
+          if (ag && (ag.x !== null || ag.y !== null)) gravSamples.push({ x: ag.x || 0, y: ag.y || 0, z: ag.z || 0 });
+        };
+        window.addEventListener('deviceorientation', onCalOrient, true);
+        window.addEventListener('devicemotion', onCalMotion, true);
+
+        const steps = [24, 42, 62, 78, 92];
+        for (let i = 0; i < steps.length; i++) {
+          await new Promise(r => setTimeout(r, 260));
+          window.BelieversLoader?.update(
+            steps[i],
+            'Syncing with iPad...',
+            `Matching Gyro & Orientation (${orientSamples.length} samples)`
+          );
+        }
+
+        window.removeEventListener('deviceorientation', onCalOrient, true);
+        window.removeEventListener('devicemotion', onCalMotion, true);
+
+        // Compute true physical orientation angle from collected IMU + screen ratio
+        let avgSinA = 0, avgCosA = 0, avgB = 0, avgG = 0;
+        if (orientSamples.length > 0) {
+          orientSamples.forEach(s => {
+            avgSinA += Math.sin(THREE.MathUtils.degToRad(s.a));
+            avgCosA += Math.cos(THREE.MathUtils.degToRad(s.a));
+            avgB += s.b;
+            avgG += s.g;
+          });
+          avgB /= orientSamples.length;
+          avgG /= orientSamples.length;
+        }
+        const avgA = orientSamples.length > 0 ? (THREE.MathUtils.radToDeg(Math.atan2(avgSinA, avgCosA)) + 360) % 360 : 0;
+
+        const isLand = window.innerWidth > window.innerHeight;
+        let detectedAng = 0;
+        const winAng = typeof window.orientation === 'number' ? window.orientation : null;
+        if (winAng === 90 || winAng === -90) {
+          detectedAng = winAng;
+        } else if (isLand) {
+          // On iPadOS Landscape, avgGamma < 0 means Landscape-Left (90°), avgGamma > 0 means Landscape-Right (-90°)
+          if (Math.abs(avgG) >= 8) {
+            detectedAng = avgG <= 0 ? 90 : -90;
+          } else if (gravSamples.length > 0) {
+            const avgGx = gravSamples.reduce((a, p) => a + p.x, 0) / gravSamples.length;
+            detectedAng = avgGx <= 0 ? 90 : -90;
+          } else {
+            detectedAng = 90;
+          }
+        } else {
+          detectedAng = avgB < -45 ? 180 : 0;
+        }
+
+        vcamState.calibratedScreenAng = detectedAng;
         vcamState.mode = 'direct';
-        vcamState.zeroAlpha = null;
+        const camObj = (selectedObj?.userData?.type === 'camera' ? selectedObj : activeVirtualCam);
+        if (orientSamples.length > 0 && camObj) {
+          const qZero = deviceOrientationToQuaternion(avgA, avgB, avgG, detectedAng);
+          vcamState.zeroAlpha = avgA;
+          vcamState.zeroBeta = avgB;
+          vcamState.zeroGamma = avgG;
+          vcamState.zeroQuatInv = qZero.clone().invert();
+          vcamState.baseQuat = camObj.quaternion.clone();
+          vcamState.baseEuler = new THREE.Euler().setFromQuaternion(camObj.quaternion, 'YXZ');
+        } else {
+          vcamState.zeroAlpha = null;
+          vcamState.zeroQuatInv = null;
+        }
+
         window.addEventListener('deviceorientation', _onDirectDeviceOrient);
         document.getElementById('btnVcamDirectGyro')?.classList.add('active');
-        updateVcamStatusBadge('🧭 GYRO LIVE', true);
-        showToast('🧭 Direct Device Gyro ON — Tilt/Pan this device to move Virtual Camera!', 'success');
+        const modeName = detectedAng === 90 ? 'Landscape 90°' : detectedAng === -90 ? 'Landscape -90°' : detectedAng === 180 ? 'Portrait 180°' : 'Portrait 0°';
+        if (orientBadge) orientBadge.textContent = `● ${modeName}`;
+        if (subEl) subEl.textContent = `Synced with iPad (${modeName}) • Left/Right & Up/Down locked accurately.`;
+        updateVcamStatusBadge('● IPAD SYNC', true);
+        window.BelieversLoader?.finish('iPad Synced', `${modeName} Gyro Locked`);
+        window.BelieversNotify?.send('Sync with iPad Active', `Internal Gyroscope calibrated (${modeName})`, 'success');
       } catch (err) {
-        showToast('Gyroscope requires HTTPS on mobile/iPad Safari', 'warn');
+        window.BelieversLoader?.finish('Gyro Unavailable', 'Requires HTTPS on iPad');
+        showToast('iPad Gyroscope requires HTTPS mode', 'warn');
       }
+    }
+
+    // Animated Motion Sync icon toggles the "Sync with iPad" panel (and starts calibration on click)
+    document.getElementById('btnVcamDirectGyro')?.addEventListener('click', () => {
+      const box = document.getElementById('vcamIpadSyncBox');
+      if (!box) return;
+      const wasHidden = box.classList.contains('hidden');
+      box.classList.toggle('hidden', !wasHidden);
+      if (wasHidden && vcamState.mode !== 'direct') {
+        runIpadGyroCalibrationAndSync();
+      }
+    });
+    document.getElementById('btnVcamStartIpadCalib')?.addEventListener('click', runIpadGyroCalibrationAndSync);
+    document.getElementById('btnVcamStopIpadSync')?.addEventListener('click', () => {
+      stopAllVcamSync();
+      document.getElementById('vcamIpadSyncBox')?.classList.add('hidden');
+      showToast('Sync with iPad Stopped');
     });
 
     document.getElementById('btnVcamOpenPhoneLink')?.addEventListener('click', async () => {
@@ -23239,7 +23462,7 @@ This time, nobody walks away empty-handed.`;
       if (u) { navigator.clipboard?.writeText(u); showToast('Copied Phone VCam Link!', 'success'); }
     });
     document.getElementById('btnVcamStopSession')?.addEventListener('click', () => { stopAllVcamSync(); showToast('Motion Sync Stopped'); });
-    document.getElementById('btnVcamRecenter')?.addEventListener('click', () => { vcamState.zeroAlpha = null; showToast('Camera Gyro Recentered to Zero'); });
+    document.getElementById('btnVcamRecenter')?.addEventListener('click', () => { vcamState.zeroAlpha = null; vcamState.zeroQuatInv = null; showToast('Camera Gyro Recentered to Zero'); });
     document.getElementById('vcamSensSl')?.addEventListener('input', e => { vcamState.sens = +e.target.value; document.getElementById('vcamSensVal').textContent = `${vcamState.sens.toFixed(1)}x`; });
     document.getElementById('vcamSmoothSl')?.addEventListener('input', e => { vcamState.smooth = +e.target.value; document.getElementById('vcamSmoothVal').textContent = vcamState.smooth.toFixed(2); });
     document.getElementById('vcamAxisPan')?.addEventListener('change', e => vcamState.panOn = e.target.checked);
